@@ -1,0 +1,52 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/errors.css' %}">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="{% url 'website:index' %}" class="logo">
+      <span class="logo-mark">پ</span>
+      <span class="logo-text">پیراهن‌کده</span>
+    </a>
+    <nav class="main-nav" id="main-nav">
+      <a href="{% url 'website:index' %}" class="nav-link">خانه</a>
+      <a href="{% url 'shop:products' %}" class="nav-link">پیراهن‌ها</a>
+      <a href="{% url 'blog:post-list' %}" class="nav-link">وبلاگ</a>
+      <a href="{% url 'website:about' %}" class="nav-link">درباره ما</a>
+      <a href="{% url 'website:contact' %}" class="nav-link">تماس</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="منو">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+{% block content %}
+
+{% endblock %}
+<footer class="site-footer">
+  <div class="container footer-row">
+    <span>© ۱۴۰۴ پیراهن‌کده. تمامی حقوق محفوظ است.</span>
+    <div class="links">
+      <a href="{% url 'website:contact' %}">تماس با ما</a>
+      <a href="{% url 'blog:post-list' %}">وبلاگ</a>
+      <a href="{% url 'shop:products' %}">فروشگاه</a>
+    </div>
+  </div>
+</footer>
+
+<script src="{% static 'js/errors.js' %}"></script>
+</body>
+</html>
