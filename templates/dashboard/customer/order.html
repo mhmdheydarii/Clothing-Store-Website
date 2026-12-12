@@ -20,7 +20,7 @@
       <div class="dash-card order-card">
         <div class="order-card-top">
           <div>
-            <span class="order-number">سفارش #{{ order. }}</span>
+            <span class="order-number">سفارش #</span>
             <span class="order-date">{{ order.created_date|date:"Y/m/d - H:i" }}</span>
           </div>
           <span class="badge {% if order.status == 'paid' %}badge-success{% endif %}">
