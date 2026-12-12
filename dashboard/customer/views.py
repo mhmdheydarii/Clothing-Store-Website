@@ -25,9 +25,9 @@ class CustomerProfileView(UserCustomerPermission, LoginRequiredMixin, SuccessMes
 class CustomerOrderView(UserCustomerPermission, LoginRequiredMixin, ListView):
     template_name = "dashboard/customer/order.html"
     
-    queryset = OrderModel.objects.filter(status=OrderModel.OrderStatusTypeModel.PAID)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["orders"] = OrderModel.objects.filter(status=OrderModel.OrderStatusTypeModel.PAID)
-        return context
+    def get_queryset(self):
+        
+        return OrderModel.objects.filter(
+            user=self.request.user,
+            status=OrderModel.OrderStatusTypeModel.PAID
+            )
