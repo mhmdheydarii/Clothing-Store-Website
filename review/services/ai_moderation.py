@@ -57,7 +57,7 @@ def moderate_review(description, rate):
                 }
             ],
         },
-        timeout=(5, 60),
+        timeout=(60),
     )
 
     response.raise_for_status()
