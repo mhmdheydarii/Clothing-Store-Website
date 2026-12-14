@@ -194,47 +194,53 @@
           <h4>ثبت دیدگاه شما</h4>
 
           {% if user.is_authenticated %}
-          <form method="post" action="{% url 'review:submit_review' %}">
-            {% csrf_token %}
-            <input type="hidden" name="product" value="{{ object.id }}">
+            {% if not has_reviewed %}
+              <form method="post" action="{% url 'review:submit_review' %}">
+                {% csrf_token %}
+                <input type="hidden" name="product" value="{{ object.id }}">
 
-            <div class="rating-input" style="margin-bottom:16px;">
-              <div class="size-label">امتیاز شما به این محصول</div>
-              <div class="stars-select"
-                style="display:flex; flex-direction:row-reverse; justify-content:flex-end; gap:4px; font-size:28px; cursor:pointer; direction:ltr;">
-                {% for i in "54321" %}
-                <label style="margin:0;">
-                  <input type="radio" name="rate" value="{{ i }}" style="display:none;" required>
-                  <span class="star-icon" data-val="{{ i }}" style="color:#d9d9d9; transition:color 0.15s;"
-                    onmouseover="const v=parseInt(this.dataset.val); document.querySelectorAll('.stars-select .star-icon').forEach(function(s){ s.style.color = parseInt(s.dataset.val) <= v ? '#FFC107' : '#d9d9d9'; });"
-                    onclick="const v=parseInt(this.dataset.val); document.querySelectorAll('.stars-select .star-icon').forEach(function(s){ s.dataset.active = parseInt(s.dataset.val) <= v ? '1' : '0'; s.style.color = s.dataset.active === '1' ? '#FFC107' : '#d9d9d9'; });">★</span>
-                </label>
-                {% endfor %}
-              </div>
-            </div>
+                <div class="rating-input" style="margin-bottom:16px;">
+                  <div class="size-label">امتیاز شما به این محصول</div>
+                  <div class="stars-select"
+                    style="display:flex; flex-direction:row-reverse; justify-content:flex-end; gap:4px; font-size:28px; cursor:pointer; direction:ltr;">
+                    {% for i in "54321" %}
+                    <label style="margin:0;">
+                      <input type="radio" name="rate" value="{{ i }}" style="display:none;" required>
+                      <span class="star-icon" data-val="{{ i }}" style="color:#d9d9d9; transition:color 0.15s;"
+                        onmouseover="const v=parseInt(this.dataset.val); document.querySelectorAll('.stars-select .star-icon').forEach(function(s){ s.style.color = parseInt(s.dataset.val) <= v ? '#FFC107' : '#d9d9d9'; });"
+                        onclick="const v=parseInt(this.dataset.val); document.querySelectorAll('.stars-select .star-icon').forEach(function(s){ s.dataset.active = parseInt(s.dataset.val) <= v ? '1' : '0'; s.style.color = s.dataset.active === '1' ? '#FFC107' : '#d9d9d9'; });">★</span>
+                    </label>
+                    {% endfor %}
+                  </div>
+                </div>
 
-            <div class="comment-text-input" style="margin-bottom:16px;">
-              <label for="review-description" style="display:block; margin-bottom:8px; font-weight:500; color:#333;">
-                متن دیدگاه شما
-              </label>
-              <textarea id="review-description" name="description" rows="5"
-                placeholder="تجربه خودتون از استفاده این محصول رو با ما در میون بذارید..." style="width:100%;
-                 padding:14px 16px;
-                 border:1.5px solid #e0e0e0;
-                 border-radius:12px;
-                 font-family:inherit;
-                 font-size:14px;
-                 line-height:1.8;
-                 resize:vertical;
-                 min-height:120px;
-                 background:#fafafa;
-                 transition:border-color 0.2s, background 0.2s;
-                 outline:none;" onfocus="this.style.borderColor='#FFC107'; this.style.background='#fff';"
-                onblur="this.style.borderColor='#e0e0e0'; this.style.background='#fafafa';" required></textarea>
-            </div>
+                <div class="comment-text-input" style="margin-bottom:16px;">
+                  <label for="review-description" style="display:block; margin-bottom:8px; font-weight:500; color:#333;">
+                    متن دیدگاه شما
+                  </label>
+                  <textarea id="review-description" name="description" rows="5"
+                    placeholder="تجربه خودتون از استفاده این محصول رو با ما در میون بذارید..." style="width:100%;
+                    padding:14px 16px;
+                    border:1.5px solid #e0e0e0;
+                    border-radius:12px;
+                    font-family:inherit;
+                    font-size:14px;
+                    line-height:1.8;
+                    resize:vertical;
+                    min-height:120px;
+                    background:#fafafa;
+                    transition:border-color 0.2s, background 0.2s;
+                    outline:none;" onfocus="this.style.borderColor='#FFC107'; this.style.background='#fff';"
+                    onblur="this.style.borderColor='#e0e0e0'; this.style.background='#fafafa';" required></textarea>
+                </div>
 
-            <button type="submit" class="btn btn-primary">ثبت دیدگاه</button>
-          </form>
+                <button type="submit" class="btn btn-primary">ثبت دیدگاه</button>
+              </form>
+            {% else %}
+              <p>
+               شما برای این محصول دیدگاهی ثبت کرده اید
+              </p>
+            {% endif %}
           {% else %}
           <p>
             برای ثبت دیدگاه و امتیاز، لطفا ابتدا
