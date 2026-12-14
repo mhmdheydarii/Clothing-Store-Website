@@ -35,7 +35,7 @@ class ReviewModel(models.Model):
 
 
 
-# Update product reatin after add or delete each review
+# Update product reating after add or delete each review
 
 def update_product_rating(product):
 
