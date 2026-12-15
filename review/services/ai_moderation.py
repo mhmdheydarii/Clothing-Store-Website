@@ -39,7 +39,7 @@ def moderate_review(description, rate):
             "Content-Type": "application/json",
         },
         json={
-            "model": config("AVALAI_MODEL"),
+            "model": config("AVALAI_MODEL_ADMIN"),
             "input": prompt,
             "questions": [
                 {
