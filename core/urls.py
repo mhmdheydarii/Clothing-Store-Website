@@ -31,6 +31,7 @@ urlpatterns = [
     path('payment/', include('payment.urls')),
     path('blog/', include('blog.urls')),
     path('review/', include('review.urls')),
+    path('ai/', include('ai_assistant.urls')),
 
     path('captcha/', include('captcha.urls')),
 ]
