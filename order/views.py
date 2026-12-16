@@ -85,7 +85,7 @@ class FailedView(HasCustomerPermission, LoginRequiredMixin,TemplateView):
 class ValidateCouponView(HasCustomerPermission, LoginRequiredMixin, View):
 
     def post(self, request, *args, **kwargs):
-        code = request.POST.get("coupon")
+        code = (request.POST.get("coupon") or "").strip()
         user = request.user
 
         status_code = 200
@@ -93,24 +93,20 @@ class ValidateCouponView(HasCustomerPermission, LoginRequiredMixin, View):
         total_price = 0
 
         try:
-            coupon = CouponModel.objects.get(code=code)
+            coupon = CouponModel.objects.get(code__iexact=code)
         except CouponModel.DoesNotExist:
             return JsonResponse({"message":"کد تخفیف وجود ندارد"}, status=404)
         
+        if coupon.used_by.count() >= coupon.max_limit_usage:
+            status_code, message = 403, "کد تخفیف به اتمام رسیده است"
+        elif coupon.expiered_date and coupon.expiered_date <= timezone.now():
+            status_code, message = 403, "کد تخفیف منقضی شده است"
+        elif coupon.used_by.filter(pk=user.pk).exists():
+            status_code, message = 403, "کد تخفیف توسط شما استفاده شده است"
         else:
-            if coupon.used_by.count() > coupon.max_limit_usage:
-                status_code, message = 403, "کد تخفیف به اتمام رسیده است"
-            
-            if coupon.expiered_date and coupon.expiered_date <= timezone.now():
-                status_code, message = 403, "کد تخفیف منقضی شده است"
-            
-            if user in coupon.used_by.filter(id=user.id):
-                status_code, message = 403, "کد تخفیف توسط شما استفاده شده است"
-            
-            else:
-                cart = CartModel.objects.get(user=self.request.user)
-                total_price = cart.calculate_total_price()
-                total_price = total_price - (total_price * Decimal(coupon.discount_percent) / Decimal("100"))
+            cart = CartModel.objects.get(user=self.request.user)
+            total_price = cart.calculate_total_price()
+            total_price = total_price - (total_price * Decimal(coupon.discount_percent) / Decimal("100"))
 
         return JsonResponse(
             {

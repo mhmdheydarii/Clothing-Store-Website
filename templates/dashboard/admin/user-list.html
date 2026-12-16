@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main adm-page">
+    <div class="dash-header ap-header">
+      <div>
+        <span class="ap-eyebrow">مدیریت</span>
+        <h1>کاربران</h1>
+        <p>کاربران را جست‌وجو کنید، اطلاعات آن‌ها را ویرایش کنید و حساب‌ها را فعال یا غیرفعال کنید.</p>
+      </div>
+    </div>
+
+    <form class="adm-toolbar" method="get" action="{% url 'dashboard:admin:users' %}">
+      <div class="adm-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="جست‌وجوی ایمیل، نام یا شماره موبایل...">
+      </div>
+      <select name="type" class="adm-select">
+        <option value="">همه نقش‌ها</option>
+        {% for value, label in user_types %}
+          <option value="{{ value }}" {% if type == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn-primary">جست‌وجو</button>
+      {% if q or type %}<a href="{% url 'dashboard:admin:users' %}" class="btn-outline">پاک کردن</a>{% endif %}
+    </form>
+
+    <div class="dash-card adm-card-flush">
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>کاربر</th>
+              <th>شماره موبایل</th>
+              <th>نقش</th>
+              <th>سفارش‌ها</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td>
+                <div class="adm-user-cell">
+                  <span class="adm-user-avatar">{{ u.email|slice:":1"|upper }}</span>
+                  <div class="adm-product-info">
+                    <strong>{{ u.user_profile.fullname|default:"بدون نام" }}</strong>
+                    <span>{{ u.email }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>{{ u.user_profile.phone_number|default:"—" }}</td>
+              <td>
+                {% if u.type == 3 %}<span class="adm-badge purple">مدیر کل</span>
+                {% elif u.type == 2 %}<span class="adm-badge blue">مدیر</span>
+                {% else %}<span class="adm-badge">مشتری</span>{% endif %}
+              </td>
+              <td>{{ u.orders_count }}</td>
+              <td>
+                {% if u.is_active %}
+                  <span class="adm-badge ok">فعال</span>
+                {% else %}
+                  <span class="adm-badge danger">غیرفعال</span>
+                {% endif %}
+                {% if u.is_verified %}<span class="adm-badge blue">تایید شده</span>{% endif %}
+              </td>
+              <td>
+                <div class="adm-actions">
+                  <a href="{% url 'dashboard:admin:user-edit' u.pk %}" class="adm-action-btn">ویرایش</a>
+                  {% if u.pk != request.user.pk and u.type != 3 %}
+                  <form method="post" action="{% url 'dashboard:admin:user-toggle' u.pk %}" class="inline-form"
+                        data-confirm="{% if u.is_active %}حساب «{{ u.email }}» غیرفعال شود؟{% else %}حساب «{{ u.email }}» فعال شود؟{% endif %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="adm-action-btn {% if u.is_active %}danger{% endif %}">
+                      {% if u.is_active %}غیرفعال کردن{% else %}فعال کردن{% endif %}
+                    </button>
+                  </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="adm-empty-cell">کاربری پیدا نشد.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% include 'dashboard/admin/includes/pagination.html' %}
+  </section>
+</div>
+{% endblock %}

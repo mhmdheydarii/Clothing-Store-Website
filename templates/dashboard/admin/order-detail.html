@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main odx-page">
+
+    <div class="odx-head">
+      <div class="odx-title">
+        <span class="odx-title-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 10h6M9 14h6M9 18h4"/>
+          </svg>
+        </span>
+        <h1>جزئیات سفارش <span dir="ltr">{{ order.pk }}</span></h1>
+      </div>
+      <a href="{% url 'dashboard:admin:orders' %}" class="odx-back">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+        </svg>
+        بازگشت به لیست سفارش‌ها
+      </a>
+    </div>
+
+    <div class="odx-strip">
+      <div class="odx-strip-item">
+        <span class="odx-strip-label">وضعیت سفارش:</span>
+        {% if order.status == 'paid' %}
+          <span class="odx-badge paid">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            پرداخت شده
+          </span>
+        {% elif order.status == 'canceled' %}
+          <span class="odx-badge canceled">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            لغو شده
+          </span>
+        {% else %}
+          <span class="odx-badge pending">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            در انتظار
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="odx-strip-item">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/>
+        </svg>
+        <span class="odx-strip-label">تاریخ ثبت سفارش:</span>
+        <strong dir="ltr">{{ order.created_jalali }}</strong>
+      </div>
+    </div>
+
+    <div class="odx-card">
+      <div class="odx-card-head">
+        <h2>
+          <span class="odx-ico">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>
+            </svg>
+          </span>
+          محصولات سفارش
+        </h2>
+      </div>
+
+      <div class="adm-table-wrap">
+        <table class="odx-table">
+          <thead>
+            <tr>
+              <th>تصویر</th>
+              <th>نام محصول</th>
+              <th>رنگ</th>
+              <th>سایز</th>
+              <th>تعداد</th>
+              <th>قیمت واحد</th>
+              <th>قیمت کل</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td>
+                {% if item.main_image %}
+                  <img src="{{ item.main_image }}" alt="{{ item.product_variant.product.name }}" class="odx-thumb">
+                {% else %}
+                  <span class="odx-thumb odx-thumb-empty">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg>
+                  </span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="odx-prod">
+                  {% if item.product_variant %}
+                    <strong>{{ item.product_variant.product.name }}</strong>
+                    <span>کد محصول: {{ item.product_variant.product.pk }}</span>
+                  {% else %}
+                    <strong>محصول حذف شده است</strong>
+                    <span>این محصول دیگر در فروشگاه وجود ندارد.</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                {% if item.product_variant %}
+                  <span class="odx-color">
+                    <span class="odx-dot"{% if item.color_code %} style="background: {{ item.color_code }}"{% endif %}></span>
+                    {{ item.product_variant.color.name }}
+                  </span>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td>{% if item.product_variant %}{{ item.product_variant.size.name }}{% else %}—{% endif %}</td>
+              <td>{{ item.quantity }}</td>
+              <td class="odx-unit"><span class="formatted-price">{{ item.price }}</span></td>
+              <td><strong class="formatted-price odx-line-total">{{ item.line_total }}</strong></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="adm-empty-cell">این سفارش هیچ محصولی ندارد.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="odx-total">
+        {% if discount_amount %}
+        <div class="odx-total-row odx-discount">
+          <span>تخفیف{% if order.coupon %} کد «{{ order.coupon.code }}» ({{ order.coupon.discount_percent }}٪){% endif %}</span>
+          <strong>− <span class="formatted-price">{{ discount_amount }}</span></strong>
+        </div>
+        {% endif %}
+        <div class="odx-total-row odx-total-main">
+          <span>مبلغ کل سفارش:</span>
+          <span class="formatted-price">{{ order.total_price }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="odx-grid">
+
+      <div class="odx-card">
+        <div class="odx-card-head">
+          <h2>
+            <span class="odx-ico">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 10h6M9 14h6M9 18h4"/>
+              </svg>
+            </span>
+            اطلاعات سفارش
+          </h2>
+        </div>
+
+        <div class="odx-rows">
+          <div class="odx-row">
+            <span class="odx-row-label">شماره سفارش:</span>
+            <span class="odx-row-val ltr">#{{ order.pk }}</span>
+          </div>
+          <div class="odx-row">
+            <span class="odx-row-label">تاریخ ثبت:</span>
+            <span class="odx-row-val ltr">{{ order.created_jalali }}</span>
+          </div>
+          <div class="odx-row">
+            <span class="odx-row-label">وضعیت سفارش:</span>
+            <span class="odx-row-val">
+              {% if order.status == 'paid' %}
+                <span class="odx-badge paid">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  پرداخت شده
+                </span>
+              {% elif order.status == 'canceled' %}
+                <span class="odx-badge canceled">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  لغو شده
+                </span>
+              {% else %}
+                <span class="odx-badge pending">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                  در انتظار
+                </span>
+              {% endif %}
+            </span>
+          </div>
+        </div>
+
+        <form method="post" action="{% url 'dashboard:admin:order-status' order.pk %}" class="odx-status-form">
+          {% csrf_token %}
+          <select name="status" class="adm-select" aria-label="تغییر وضعیت سفارش">
+            {% for value, label in status_form.fields.status.choices %}
+              <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn-primary">ذخیره وضعیت</button>
+        </form>
+      </div>
+
+      {% firstof order.fullname order.user.email as customer_name %}
+      <div class="odx-card">
+        <div class="odx-card-head">
+          <h2>
+            <span class="odx-ico">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4-5.6 7-5.6s5.8 1.8 7 5.6"/>
+              </svg>
+            </span>
+            اطلاعات مشتری
+          </h2>
+        </div>
+
+        <div class="odx-rows">
+          <div class="odx-row">
+            <span class="odx-row-label">نام و نام خانوادگی:</span>
+            <span class="odx-row-val">{{ customer_name }}</span>
+          </div>
+          <div class="odx-row">
+            <span class="odx-row-label">شماره موبایل:</span>
+            <span class="odx-row-val ltr">{{ order.phone_number|default:"—" }}</span>
+          </div>
+          <div class="odx-row">
+            <span class="odx-row-label">ایمیل:</span>
+            <span class="odx-row-val ltr">{{ order.user.email }}</span>
+          </div>
+          <div class="odx-row odx-row-top">
+            <span class="odx-row-label">نشانی ارسال:</span>
+            <span class="odx-row-val">
+              <strong>{{ order.state }}، {{ order.city }}</strong>
+              {{ order.address }}
+              {% if order.zip_code %}<span class="odx-zip">کد پستی: <bdi dir="ltr">{{ order.zip_code }}</bdi></span>{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="odx-card">
+        <div class="odx-card-head">
+          <h2>
+            <span class="odx-ico">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="5" width="19" height="14" rx="2.5"/><line x1="2.5" y1="10" x2="21.5" y2="10"/><line x1="6.5" y1="15" x2="10" y2="15"/>
+              </svg>
+            </span>
+            اطلاعات پرداخت
+          </h2>
+        </div>
+
+        {% if order.payment %}
+        <div class="odx-rows">
+          <div class="odx-row">
+            <span class="odx-row-label">وضعیت پرداخت:</span>
+            <span class="odx-row-val">
+              {% if order.payment.status == 'paid' %}
+                <span class="odx-badge paid">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  پرداخت شده
+                </span>
+              {% elif order.payment.status == 'canceled' %}
+                <span class="odx-badge canceled">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  لغو شده
+                </span>
+              {% else %}
+                <span class="odx-badge pending">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                  در انتظار
+                </span>
+              {% endif %}
+            </span>
+          </div>
+          <div class="odx-row">
+            <span class="odx-row-label">مبلغ پرداخت شده:</span>
+            <span class="odx-row-val"><span class="formatted-price">{{ order.payment.amount }}</span></span>
+          </div>
+          <div class="odx-row">
+            <span class="odx-row-label">روش پرداخت:</span>
+            <span class="odx-row-val">زرین‌پال</span>
+          </div>
+          <div class="odx-row">
+            <span class="odx-row-label">تاریخ پرداخت:</span>
+            <span class="odx-row-val ltr">{{ order.payment.created_jalali }}</span>
+          </div>
+        </div>
+        {% else %}
+        <p class="odx-empty">برای این سفارش اطلاعات پرداختی ثبت نشده است.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="odx-card odx-gateway">
+      <div class="odx-card-head">
+        <h2>
+          <span class="odx-ico">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7V9z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>
+            </svg>
+          </span>
+          اطلاعات درگاه پرداخت و ارسال
+        </h2>
+      </div>
+
+      {% if order.payment %}
+      <div class="odx-gw-body">
+        <div class="odx-gw-list">
+          <div class="odx-gw-item">
+            <span>درگاه پرداخت</span>
+            <strong>زرین‌پال</strong>
+          </div>
+          <div class="odx-gw-item">
+            <span>کد پیگیری تراکنش (RefID)</span>
+            <strong class="ltr">{{ order.payment.ref_id|default:"—" }}</strong>
+          </div>
+          <div class="odx-gw-item">
+            <span>شماره مرجع (Authority)</span>
+            <strong class="ltr">{{ order.payment.authority_id|default:"—" }}</strong>
+          </div>
+        </div>
+        <button type="button" class="odx-copy"
+          data-copy="سفارش #{{ order.pk }} | درگاه: زرین‌پال | RefID: {{ order.payment.ref_id|default:'—' }} | Authority: {{ order.payment.authority_id|default:'—' }}">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          کپی اطلاعات
+        </button>
+      </div>
+      {% else %}
+      <p class="odx-empty">اطلاعات درگاه پرداخت برای این سفارش ثبت نشده است.</p>
+      {% endif %}
+    </div>
+
+  </section>
+</div>
+{% endblock %}

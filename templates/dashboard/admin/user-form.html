@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main adm-page">
+    <div class="dash-header ap-header">
+      <div>
+        <span class="ap-eyebrow">مدیریت کاربران</span>
+        <h1>ویرایش کاربر</h1>
+        <p>{{ target.email }}</p>
+      </div>
+      <a href="{% url 'dashboard:admin:users' %}" class="btn-outline adm-head-btn">بازگشت به لیست</a>
+    </div>
+
+    <form class="dash-card" method="post" action="{% url 'dashboard:admin:user-edit' target.pk %}" novalidate>
+      {% csrf_token %}
+
+      <div class="dash-card-header">
+        <h2>اطلاعات کاربر</h2>
+      </div>
+
+      <div class="dash-form-grid adm-form-narrow">
+        <div class="form-field">
+          <label for="{{ form.fullname.id_for_label }}">نام و نام خانوادگی</label>
+          {{ form.fullname }}
+          {% if form.fullname.errors %}<span class="field-error">{{ form.fullname.errors.0 }}</span>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.phone_number.id_for_label }}">شماره موبایل</label>
+          {{ form.phone_number }}
+          {% if form.phone_number.errors %}<span class="field-error">{{ form.phone_number.errors.0 }}</span>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.email.id_for_label }}">ایمیل</label>
+          {{ form.email }}
+          <span class="dash-help">ایمیل قابل تغییر نیست.</span>
+        </div>
+
+        {% if "type" in form.fields %}
+        <div class="form-field">
+          <label for="{{ form.type.id_for_label }}">نقش کاربر</label>
+          {{ form.type }}
+          {% if form.type.errors %}<span class="field-error">{{ form.type.errors.0 }}</span>{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="form-field">
+          <label class="dash-check-label">{{ form.is_active }} حساب فعال است</label>
+          {% if form.is_active.errors %}<span class="field-error">{{ form.is_active.errors.0 }}</span>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label class="dash-check-label">{{ form.is_verified }} حساب تایید شده است</label>
+          {% if form.is_verified.errors %}<span class="field-error">{{ form.is_verified.errors.0 }}</span>{% endif %}
+        </div>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="dash-alert error">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+
+      <div class="dash-form-actions">
+        <button type="submit" class="btn-primary">ذخیره تغییرات</button>
+        <a href="{% url 'dashboard:admin:users' %}" class="btn-ghost">انصراف</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

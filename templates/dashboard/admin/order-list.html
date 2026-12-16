@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main adm-page">
+    <div class="dash-header ap-header">
+      <div>
+        <span class="ap-eyebrow">مدیریت فروشگاه</span>
+        <h1>سفارش‌ها</h1>
+        <p>سفارش‌ها را جست‌وجو کنید و وضعیت آن‌ها را ببینید.</p>
+      </div>
+    </div>
+
+    <form class="adm-toolbar" method="get" action="{% url 'dashboard:admin:orders' %}">
+      <div class="adm-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="شماره سفارش، ایمیل، نام یا موبایل...">
+      </div>
+      <select name="status" class="adm-select">
+        <option value="">همه وضعیت‌ها</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn-primary">جست‌وجو</button>
+      {% if q or status %}<a href="{% url 'dashboard:admin:orders' %}" class="btn-outline">پاک کردن</a>{% endif %}
+    </form>
+
+    <div class="dash-card adm-card-flush">
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>شماره</th>
+              <th>کاربر</th>
+              <th>گیرنده</th>
+              <th>تعداد اقلام</th>
+              <th>مبلغ کل</th>
+              <th>وضعیت</th>
+              <th>تاریخ</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td>#{{ order.pk }}</td>
+              <td class="adm-clip">{{ order.user.email }}</td>
+              <td>{{ order.fullname|default:"—" }}</td>
+              <td>{{ order.items_count }}</td>
+              <td class="formatted-price">{{ order.total_price }}</td>
+              <td>
+                {% if order.status == 'paid' %}
+                  <span class="adm-badge ok">پرداخت شده</span>
+                {% elif order.status == 'canceled' %}
+                  <span class="adm-badge danger">لغو شده</span>
+                {% else %}
+                  <span class="adm-badge warn">در انتظار</span>
+                {% endif %}
+              </td>
+              <td>{{ order.created_date|date:"Y/m/d - H:i" }}</td>
+              <td><a href="{% url 'dashboard:admin:order-detail' order.pk %}" class="adm-action-btn">جزئیات</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="adm-empty-cell">سفارشی پیدا نشد.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% include 'dashboard/admin/includes/pagination.html' %}
+  </section>
+</div>
+{% endblock %}

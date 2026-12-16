@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main ap-page">
+    <div class="dash-header ap-header">
+      <div>
+        <span class="ap-eyebrow">پنل مدیریت</span>
+        <h1>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8L12 13l8.7-5"/><line x1="12" y1="13" x2="12" y2="21"/>
+          </svg>
+          {% if is_edit %}ویرایش محصول{% else %}افزودن محصول جدید{% endif %}
+        </h1>
+        <p>{% if is_edit %}اطلاعات «{{ product.name }}» را ویرایش کنید.{% else %}اطلاعات محصول، تصاویر، سایزها، رنگ‌ها و موجودی را کامل کنید.{% endif %}</p>
+      </div>
+      <a href="{% url 'dashboard:admin:products' %}" class="btn-outline adm-head-btn">بازگشت به لیست محصولات</a>
+    </div>
+
+    <nav class="ap-steps" aria-label="بخش‌های فرم">
+      <a href="#ap-basic" class="ap-step"><span class="ap-step-num">۱</span> اطلاعات محصول</a>
+      <a href="#ap-images" class="ap-step"><span class="ap-step-num">۲</span> تصاویر محصول</a>
+      <a href="#ap-variants" class="ap-step"><span class="ap-step-num">۳</span> سایز، رنگ و موجودی</a>
+    </nav>
+
+    <form method="post"
+          action="{% if is_edit %}{% url 'dashboard:admin:product-edit' product.pk %}{% else %}{% url 'dashboard:admin:product-add' %}{% endif %}"
+          enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {# 1. Basic information #}
+      <div class="dash-card" id="ap-basic" style="--ap-i: 0">
+        <div class="dash-card-header">
+          <div class="ap-section-title">
+            <span class="ap-section-icon">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h16M4 12h16M4 17h10"/>
+              </svg>
+            </span>
+            <h2>۱. اطلاعات محصول</h2>
+          </div>
+        </div>
+
+        <div class="dash-form-grid">
+          <div class="form-field">
+            <label for="id_name">نام محصول</label>
+            {{ product_form.name }}
+            {% if product_form.name.errors %}<span class="field-error">{{ product_form.name.errors.0 }}</span>{% endif %}
+          </div>
+
+          <div class="form-field">
+            <label for="id_slug">نامک (slug)</label>
+            {{ product_form.slug }}
+            {% if product_form.slug.errors %}<span class="field-error">{{ product_form.slug.errors.0 }}</span>{% endif %}
+            <span class="dash-help">با تایپ نام، خودکار پر می‌شود.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="id_category">دسته‌بندی</label>
+            {{ product_form.category }}
+            {% if product_form.category.errors %}<span class="field-error">{{ product_form.category.errors.0 }}</span>{% endif %}
+          </div>
+
+          <div class="form-field">
+            <label for="id_price">قیمت</label>
+            <span class="ap-unit">
+              {{ product_form.price }}
+              <span>تومان</span>
+            </span>
+            {% if product_form.price.errors %}<span class="field-error">{{ product_form.price.errors.0 }}</span>{% endif %}
+          </div>
+
+          <div class="form-field">
+            <label for="id_discount_percent">درصد تخفیف</label>
+            <span class="ap-unit">
+              {{ product_form.discount_percent }}
+              <span>٪</span>
+            </span>
+            {% if product_form.discount_percent.errors %}<span class="field-error">{{ product_form.discount_percent.errors.0 }}</span>{% endif %}
+          </div>
+
+          <div class="form-field">
+            <label class="dash-check-label">{{ product_form.status }} نمایش محصول در سایت (فعال)</label>
+            {% if product_form.status.errors %}<span class="field-error">{{ product_form.status.errors.0 }}</span>{% endif %}
+            <span class="dash-help">محصول غیرفعال در فروشگاه دیده نمی‌شود.</span>
+          </div>
+
+          <div class="ap-price-preview">
+            <span>قیمت نهایی برای کاربر:</span>
+            <span>
+              <strong id="ap-price-preview-value">۰ تومان</strong>
+              <span id="ap-old-price-value" class="ap-old-price" hidden></span>
+            </span>
+          </div>
+
+          <div class="form-field full-width">
+            <label for="id_brief_description">توضیح کوتاه</label>
+            {{ product_form.brief_description }}
+            {% if product_form.brief_description.errors %}<span class="field-error">{{ product_form.brief_description.errors.0 }}</span>{% endif %}
+            <span class="dash-help">یک یا دو جمله که در کارت محصول نمایش داده می‌شود.</span>
+          </div>
+
+          <div class="form-field full-width">
+            <label for="id_description">توضیحات کامل</label>
+            {{ product_form.description }}
+            {% if product_form.description.errors %}<span class="field-error">{{ product_form.description.errors.0 }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {# 2. Images #}
+      <div class="dash-card" id="ap-images" style="--ap-i: 1">
+        <div class="dash-card-header">
+          <div class="ap-section-title">
+            <span class="ap-section-icon">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/>
+              </svg>
+            </span>
+            <h2>۲. تصاویر محصول</h2>
+          </div>
+          <span class="dash-help">می‌توانید چند تصویر اضافه کنید. حداقل یک تصویر لازم است.</span>
+        </div>
+
+        {{ image_formset.management_form }}
+        {% if image_formset.non_form_errors %}
+          <div class="dash-alert error">{{ image_formset.non_form_errors.0 }}</div>
+        {% endif %}
+
+        <div id="images-rows" class="formset-rows">
+          {% for image_form in image_formset %}
+            <div class="formset-row image-row">
+              {% include 'dashboard/admin/includes/image_row.html' with form=image_form %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <template id="images-empty-form">
+          <div class="formset-row image-row">
+            {% include 'dashboard/admin/includes/image_row.html' with form=image_formset.empty_form %}
+          </div>
+        </template>
+
+        <button type="button" class="ap-add-btn" data-add-row="images">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          افزودن تصویر جدید
+        </button>
+      </div>
+
+      {# 3. Variants #}
+      <div class="dash-card" id="ap-variants" style="--ap-i: 2">
+        <div class="dash-card-header">
+          <div class="ap-section-title">
+            <span class="ap-section-icon">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 7L12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4"/><line x1="12" y1="11" x2="12" y2="21"/>
+              </svg>
+            </span>
+            <h2>۳. سایز، رنگ و موجودی</h2>
+          </div>
+          <span class="dash-help">حداقل یک تنوع لازم است.</span>
+        </div>
+
+        {{ variant_formset.management_form }}
+        {% if variant_formset.non_form_errors %}
+          <div class="dash-alert error">{{ variant_formset.non_form_errors.0 }}</div>
+        {% endif %}
+
+        <div id="variants-rows" class="formset-rows">
+          {% for variant_form in variant_formset %}
+            <div class="formset-row variant-row">
+              {% include 'dashboard/admin/includes/variant_row.html' with form=variant_form %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <template id="variants-empty-form">
+          <div class="formset-row variant-row">
+            {% include 'dashboard/admin/includes/variant_row.html' with form=variant_formset.empty_form %}
+          </div>
+        </template>
+
+        <button type="button" class="ap-add-btn" data-add-row="variants">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          افزودن تنوع جدید
+        </button>
+      </div>
+
+      <div class="ap-actions">
+        <span class="ap-actions-hint">همه بخش‌ها با هم ذخیره می‌شوند.</span>
+        <div class="ap-actions-buttons">
+          <a href="{% url 'dashboard:admin:products' %}" class="btn-ghost">انصراف</a>
+          <button type="submit" class="btn-primary">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            {% if is_edit %}ذخیره تغییرات{% else %}ثبت محصول{% endif %}
+          </button>
+        </div>
+      </div>
+    </form>
+
+  </section>
+</div>
+{% endblock %}

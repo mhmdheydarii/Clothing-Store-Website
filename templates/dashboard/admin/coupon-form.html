@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main adm-page">
+    <div class="dash-header ap-header">
+      <div>
+        <span class="ap-eyebrow">مدیریت فروشگاه</span>
+        <h1>{% if is_edit %}ویرایش کد تخفیف{% else %}ساخت کد تخفیف{% endif %}</h1>
+        <p>کد، درصد تخفیف، تعداد دفعات استفاده و تاریخ انقضا را وارد کنید.</p>
+      </div>
+      <a href="{% url 'dashboard:admin:coupons' %}" class="btn-outline adm-head-btn">بازگشت به لیست</a>
+    </div>
+
+    <div class="adm-two-col">
+      <form class="dash-card" method="post"
+            action="{% if is_edit %}{% url 'dashboard:admin:coupon-edit' coupon.pk %}{% else %}{% url 'dashboard:admin:coupon-add' %}{% endif %}"
+            novalidate>
+        {% csrf_token %}
+        <div class="dash-card-header">
+          <h2>اطلاعات کد تخفیف</h2>
+        </div>
+
+        <div class="dash-form-grid adm-form-narrow">
+          <div class="form-field">
+            <label for="{{ form.code.id_for_label }}">کد تخفیف</label>
+            {{ form.code }}
+            {% if form.code.errors %}<span class="field-error">{{ form.code.errors.0 }}</span>{% endif %}
+            <span class="dash-help">با حروف انگلیسی بنویسید. مشتری موقع خرید همین کد را وارد می‌کند.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.discount_percent.id_for_label }}">درصد تخفیف</label>
+            {{ form.discount_percent }}
+            {% if form.discount_percent.errors %}<span class="field-error">{{ form.discount_percent.errors.0 }}</span>{% endif %}
+            <span class="dash-help">عددی بین ۱ تا ۱۰۰. مثلاً ۲۰ یعنی ۲۰ درصد تخفیف روی مبلغ کل سفارش.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.max_limit_usage.id_for_label }}">تعداد دفعات استفاده</label>
+            {{ form.max_limit_usage }}
+            {% if form.max_limit_usage.errors %}<span class="field-error">{{ form.max_limit_usage.errors.0 }}</span>{% endif %}
+            <span class="dash-help">هر مشتری فقط یک بار می‌تواند از این کد استفاده کند.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.expiered_date.id_for_label }}">تاریخ و ساعت انقضا (شمسی)</label>
+            {{ form.expiered_date }}
+            {% if form.expiered_date.errors %}<span class="field-error">{{ form.expiered_date.errors.0 }}</span>{% endif %}
+            <span class="dash-help">به تاریخ شمسی وارد کنید؛ مثلاً ۱۴۰۵/۰۹/۲۵ ۱۴:۳۰. اگر ساعت را ننویسید، ۲۳:۵۹ در نظر گرفته می‌شود. بعد از این زمان کد تخفیف دیگر کار نمی‌کند.</span>
+          </div>
+        </div>
+
+        <div class="dash-form-actions">
+          <button type="submit" class="btn-primary">{% if is_edit %}ذخیره تغییرات{% else %}ساخت کد تخفیف{% endif %}</button>
+          <a href="{% url 'dashboard:admin:coupons' %}" class="btn-ghost">انصراف</a>
+        </div>
+      </form>
+
+      {% if is_edit %}
+      <div class="adm-side-stack">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h2>مشتری‌هایی که استفاده کرده‌اند</h2>
+          </div>
+          {% if used_users %}
+          <ul class="adm-info-list">
+            {% for user in used_users %}
+            <li><span>{{ user.email }}</span><strong>{{ user.user_profile.fullname|default:"—" }}</strong></li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="dash-help">هنوز هیچ مشتری از این کد استفاده نکرده است.</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

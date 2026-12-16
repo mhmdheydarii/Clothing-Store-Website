@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main adm-page">
+    <div class="dash-header ap-header">
+      <div>
+        <span class="ap-eyebrow">مدیریت فروشگاه</span>
+        <h1>{% if is_edit %}ویرایش دسته‌بندی{% else %}افزودن دسته‌بندی{% endif %}</h1>
+        <p>نام و نامک دسته‌بندی را وارد کنید.</p>
+      </div>
+      <a href="{% url 'dashboard:admin:categories' %}" class="btn-outline adm-head-btn">بازگشت به لیست</a>
+    </div>
+
+    <form class="dash-card" method="post"
+          action="{% if is_edit %}{% url 'dashboard:admin:category-edit' object.pk %}{% else %}{% url 'dashboard:admin:category-add' %}{% endif %}"
+          novalidate>
+      {% csrf_token %}
+      <div class="dash-card-header">
+        <h2>اطلاعات دسته‌بندی</h2>
+      </div>
+
+      <div class="dash-form-grid adm-form-narrow">
+        <div class="form-field">
+          <label for="{{ form.name.id_for_label }}">نام دسته‌بندی</label>
+          {{ form.name }}
+          {% if form.name.errors %}<span class="field-error">{{ form.name.errors.0 }}</span>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.slug.id_for_label }}">نامک (slug)</label>
+          {{ form.slug }}
+          {% if form.slug.errors %}<span class="field-error">{{ form.slug.errors.0 }}</span>{% endif %}
+          <span class="dash-help">اختیاری است. اگر خالی بماند از نام ساخته می‌شود.</span>
+        </div>
+      </div>
+
+      <div class="dash-form-actions">
+        <button type="submit" class="btn-primary">{% if is_edit %}ذخیره تغییرات{% else %}ثبت دسته‌بندی{% endif %}</button>
+        <a href="{% url 'dashboard:admin:categories' %}" class="btn-ghost">انصراف</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

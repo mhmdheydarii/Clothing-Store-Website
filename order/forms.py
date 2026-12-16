@@ -14,14 +14,14 @@ class CheckoutForm(forms.ModelForm):
         super(CheckoutForm, self).__init__(*args, **kwargs)
 
     def clean_coupon(self):
-        code = self.cleaned_data.get("coupon")
+        code = (self.cleaned_data.get("coupon") or "").strip()
         if code == "":
             return None
         user = self.request.user
         coupon = None
 
         try:
-            coupon = CouponModel.objects.get(code=code)
+            coupon = CouponModel.objects.get(code__iexact=code)
         except CouponModel.DoesNotExist:
             raise forms.ValidationError("کد تخفیف وجود ندارد")
         

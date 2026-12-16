@@ -1,0 +1,69 @@
+{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+{% if form.instance.pk %}<span class="ap-delete-field">{{ form.DELETE }}</span>{% endif %}
+<div class="ap-row-head">
+  <span class="ap-row-badge">
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>
+    </svg>
+    <span class="ap-row-badge-text">تنوع</span>
+  </span>
+  <button type="button" class="row-remove-btn" title="حذف این تنوع">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+    </svg>
+    حذف
+  </button>
+</div>
+
+<div class="dash-form-grid">
+  <div class="form-field">
+    <label for="{{ form.size.id_for_label }}">سایز</label>
+    {{ form.size }}
+    {% if form.size.errors %}<span class="field-error">{{ form.size.errors.0 }}</span>{% endif %}
+  </div>
+  <div class="form-field">
+    <label for="{{ form.color.id_for_label }}">رنگ</label>
+    {{ form.color }}
+    {% if form.color.errors %}<span class="field-error">{{ form.color.errors.0 }}</span>{% endif %}
+  </div>
+  <div class="form-field">
+    <label for="{{ form.stock.id_for_label }}">موجودی</label>
+    <div class="ap-stock">
+      <button type="button" class="ap-step-btn" data-step="-1" aria-label="کم کردن">−</button>
+      {{ form.stock }}
+      <button type="button" class="ap-step-btn" data-step="1" aria-label="زیاد کردن">+</button>
+    </div>
+    {% if form.stock.errors %}<span class="field-error">{{ form.stock.errors.0 }}</span>{% endif %}
+  </div>
+</div>
+
+<div class="ap-new-fields">
+  <p class="ap-new-fields-title">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>
+    </svg>
+    اگر سایز یا رنگ در لیست نیست، اینجا وارد کنید:
+  </p>
+  <div class="dash-form-grid">
+    <div class="form-field">
+      <label for="{{ form.new_size.id_for_label }}">سایز جدید</label>
+      {{ form.new_size }}
+      {% if form.new_size.errors %}<span class="field-error">{{ form.new_size.errors.0 }}</span>{% endif %}
+    </div>
+    <div class="form-field">
+      <label for="{{ form.new_color.id_for_label }}">رنگ جدید</label>
+      {{ form.new_color }}
+      {% if form.new_color.errors %}<span class="field-error">{{ form.new_color.errors.0 }}</span>{% endif %}
+    </div>
+    <div class="form-field full-width">
+      <label for="{{ form.new_color_code.id_for_label }}">کد رنگ جدید</label>
+      <div class="ap-color-code">
+        <span class="ap-swatch" aria-hidden="true"></span>
+        {{ form.new_color_code }}
+      </div>
+      {% if form.new_color_code.errors %}<span class="field-error">{{ form.new_color_code.errors.0 }}</span>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% if form.non_field_errors %}<span class="field-error">{{ form.non_field_errors.0 }}</span>{% endif %}

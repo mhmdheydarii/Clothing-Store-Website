@@ -1,0 +1,107 @@
+{# Admin dashboard sidebar — included at the top of each admin page #}
+<aside class="dash-sidebar adm-sidebar">
+  <div class="dash-user">
+    <div class="dash-avatar">{{ request.user.email|slice:":1"|upper }}</div>
+    <div class="dash-user-info">
+      <strong>{{ request.user.user_profile.fullname|default:request.user.email }}</strong>
+      <span>مدیر</span>
+    </div>
+  </div>
+
+  <nav class="dash-nav">
+    <a href="{% url 'dashboard:admin:home' %}"
+       class="dash-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>
+      </svg>
+      پیشخوان
+    </a>
+
+    <div class="adm-nav-title">فروشگاه</div>
+
+    <a href="{% url 'dashboard:admin:products' %}"
+       class="dash-nav-link {% if request.resolver_match.url_name == 'products' or request.resolver_match.url_name == 'product-add' or request.resolver_match.url_name == 'product-edit' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8L12 13l8.7-5"/><line x1="12" y1="13" x2="12" y2="21"/>
+      </svg>
+      محصولات
+    </a>
+
+    <a href="{% url 'dashboard:admin:product-add' %}"
+       class="dash-nav-link {% if request.resolver_match.url_name == 'product-add' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      افزودن محصول
+    </a>
+
+    <a href="{% url 'dashboard:admin:categories' %}"
+       class="dash-nav-link {% if request.resolver_match.url_name == 'categories' or request.resolver_match.url_name == 'category-add' or request.resolver_match.url_name == 'category-edit' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7h7l2 2h9v10H3z"/>
+      </svg>
+      دسته‌بندی‌ها
+    </a>
+
+    <a href="{% url 'dashboard:admin:coupons' %}"
+       class="dash-nav-link {% if request.resolver_match.url_name == 'coupons' or request.resolver_match.url_name == 'coupon-add' or request.resolver_match.url_name == 'coupon-edit' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>
+      </svg>
+      کدهای تخفیف
+    </a>
+
+    <a href="{% url 'dashboard:admin:orders' %}"
+       class="dash-nav-link {% if request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'order-detail' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>
+      </svg>
+      سفارش‌ها
+    </a>
+
+    <a href="{% url 'dashboard:admin:reviews' %}"
+       class="dash-nav-link {% if request.resolver_match.url_name == 'reviews' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/>
+      </svg>
+      دیدگاه‌ها
+    </a>
+
+    <div class="adm-nav-title">کاربران</div>
+
+    <a href="{% url 'dashboard:admin:users' %}"
+       class="dash-nav-link {% if request.resolver_match.url_name == 'users' or request.resolver_match.url_name == 'user-edit' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c1-3.4 3.4-5 6.5-5s5.5 1.6 6.5 5"/><path d="M16 11a3 3 0 1 0 0-6"/><path d="M18 15c1.8.6 3 2.2 3.5 5"/>
+      </svg>
+      کاربران
+    </a>
+
+    <div class="dash-nav-divider"></div>
+
+    <a href="{% url 'dashboard:admin:profile' %}"
+       class="dash-nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4-5.6 7-5.6s5.8 1.8 7 5.6"/>
+      </svg>
+      پروفایل مدیر
+    </a>
+
+    <a href="{% url 'shop:products' %}" class="dash-nav-link">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h2l2.2 11.1a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 8H6"/>
+      </svg>
+      مشاهده سایت
+    </a>
+
+    <form id="dash-logout-form" action="{% url 'accounts:logout' %}" method="post">
+      {% csrf_token %}
+    </form>
+    <button type="button" class="dash-nav-link danger" onclick="document.getElementById('dash-logout-form').submit(); return false;">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      خروج از حساب
+    </button>
+  </nav>
+</aside>

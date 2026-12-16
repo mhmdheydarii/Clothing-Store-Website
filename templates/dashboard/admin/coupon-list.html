@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main adm-page">
+    <div class="dash-header ap-header">
+      <div>
+        <span class="ap-eyebrow">مدیریت فروشگاه</span>
+        <h1>کدهای تخفیف</h1>
+        <p>کد تخفیف بسازید تا مشتری‌ها هنگام خرید از آن استفاده کنند.</p>
+      </div>
+      <a href="{% url 'dashboard:admin:coupon-add' %}" class="btn-primary adm-head-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        ساخت کد تخفیف
+      </a>
+    </div>
+
+    <form class="adm-toolbar" method="get" action="{% url 'dashboard:admin:coupons' %}">
+      <div class="adm-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="جست‌وجوی کد تخفیف...">
+      </div>
+      <select name="state" class="adm-select">
+        <option value="">همه وضعیت‌ها</option>
+        <option value="active" {% if state == 'active' %}selected{% endif %}>فعال</option>
+        <option value="expired" {% if state == 'expired' %}selected{% endif %}>منقضی شده</option>
+        <option value="finished" {% if state == 'finished' %}selected{% endif %}>به پایان رسیده</option>
+      </select>
+      <button type="submit" class="btn-primary">جست‌وجو</button>
+      {% if q or state %}<a href="{% url 'dashboard:admin:coupons' %}" class="btn-outline">پاک کردن</a>{% endif %}
+    </form>
+
+    <div class="dash-card adm-card-flush">
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>کد تخفیف</th>
+              <th>درصد تخفیف</th>
+              <th>استفاده شده</th>
+              <th>تاریخ انقضا</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for coupon in coupons %}
+            <tr>
+              <td><span class="adm-code">{{ coupon.code }}</span></td>
+              <td><span class="adm-badge purple">{{ coupon.discount_percent }}٪</span></td>
+              <td>{{ coupon.used_count }} از {{ coupon.max_limit_usage }} نفر</td>
+              <td class="adm-clip" dir="ltr">{{ coupon.expiry_jalali }}</td>
+              <td>
+                {% if coupon.expiered_date <= now %}
+                  <span class="adm-badge danger">منقضی شده</span>
+                {% elif coupon.used_count >= coupon.max_limit_usage %}
+                  <span class="adm-badge warn">به پایان رسیده</span>
+                {% else %}
+                  <span class="adm-badge ok">فعال</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="adm-actions">
+                  <a href="{% url 'dashboard:admin:coupon-edit' coupon.pk %}" class="adm-action-btn">ویرایش</a>
+                  <form method="post" action="{% url 'dashboard:admin:coupon-delete' coupon.pk %}" class="inline-form"
+                        data-confirm="کد تخفیف «{{ coupon.code }}» حذف شود؟">
+                    {% csrf_token %}
+                    <button type="submit" class="adm-action-btn danger">حذف</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="adm-empty-cell">
+                {% if q or state %}کد تخفیفی با این فیلتر پیدا نشد.{% else %}هنوز کد تخفیفی ساخته نشده است.{% endif %}
+                <a href="{% url 'dashboard:admin:coupon-add' %}" class="adm-link">ساخت کد تخفیف جدید</a>.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% include 'dashboard/admin/includes/pagination.html' %}
+  </section>
+</div>
+{% endblock %}

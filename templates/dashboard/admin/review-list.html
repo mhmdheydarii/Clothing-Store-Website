@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main adm-page">
+    <div class="dash-header ap-header">
+      <div>
+        <span class="ap-eyebrow">مدیریت فروشگاه</span>
+        <h1>دیدگاه‌ها</h1>
+        <p>دیدگاه‌های کاربران را ببینید و تایید یا رد کنید.</p>
+      </div>
+    </div>
+
+    <form class="adm-toolbar" method="get" action="{% url 'dashboard:admin:reviews' %}">
+      <div class="adm-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="جست‌وجوی متن دیدگاه، محصول یا ایمیل...">
+      </div>
+      <select name="status" class="adm-select">
+        <option value="">همه وضعیت‌ها</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn-primary">جست‌وجو</button>
+      {% if q or status %}<a href="{% url 'dashboard:admin:reviews' %}" class="btn-outline">پاک کردن</a>{% endif %}
+    </form>
+
+    <div class="dash-card adm-card-flush">
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>کاربر</th>
+              <th>محصول</th>
+              <th>امتیاز</th>
+              <th>متن دیدگاه</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for review in reviews %}
+            <tr>
+              <td class="adm-clip">{{ review.user.email }}</td>
+              <td>{{ review.product.name }}</td>
+              <td>{{ review.rate }} / ۵</td>
+              <td class="adm-review-text">{{ review.description }}</td>
+              <td>
+                {% if review.status == 'accepted' %}
+                  <span class="adm-badge ok">تایید شده</span>
+                {% elif review.status == 'rejected' %}
+                  <span class="adm-badge danger">رد شده</span>
+                {% else %}
+                  <span class="adm-badge warn">{{ review.get_status_display }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="adm-actions">
+                  {% if review.status != 'accepted' %}
+                  <form method="post" action="{% url 'dashboard:admin:review-moderate' review.pk 'approve' %}" class="inline-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="adm-action-btn ok">تایید</button>
+                  </form>
+                  {% endif %}
+                  {% if review.status != 'rejected' %}
+                  <form method="post" action="{% url 'dashboard:admin:review-moderate' review.pk 'reject' %}" class="inline-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="adm-action-btn danger">رد</button>
+                  </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="adm-empty-cell">دیدگاهی پیدا نشد.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% include 'dashboard/admin/includes/pagination.html' %}
+  </section>
+</div>
+{% endblock %}
