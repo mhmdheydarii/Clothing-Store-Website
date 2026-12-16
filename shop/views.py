@@ -8,10 +8,12 @@ from review.models import ReviewModel
 
 class ProductsView(ListView):
     template_name = "shop/products.html"
-    paginate_by = 9
+    paginate_by = 8
 
     def get_queryset(self):
         queryset = ProductModel.objects.filter(status=True)
+        if search := self.request.GET.get("q"):
+            queryset = queryset.filter(name__icontains=search)
         if category := self.request.GET.get("category"):
             queryset = queryset.filter(category__name=category)
         if sort := self.request.GET.get("sort"):

@@ -794,12 +794,12 @@
             <div class="account-card">
               <h3 class="account-title-sm">سفارش‌های من</h3>
               ${orders.length
-                ? orders.map((o) => `
+        ? orders.map((o) => `
                   <div class="order-row">
                     <span>کد ${o.id}</span><span>${o.date}</span><span>${fmt(o.total)} تومان</span>
                     <span class="status-pill">${o.status}</span>
                   </div>`).join("")
-                : `<p class="muted-note">هنوز سفارشی ثبت نکرده‌اید.</p>`}
+        : `<p class="muted-note">هنوز سفارشی ثبت نکرده‌اید.</p>`}
             </div>
           </div>
           <div class="account-panel" data-account-panel="addresses">
@@ -1181,3 +1181,158 @@
     initReviews();
   });
 })();
+(function () {
+  'use strict';
+
+  const root = document.querySelector('.catalog-page');
+  if (!root) return;
+
+  /* ---------- تنظیمات قیمت ----------
+     اگر قیمت‌ها در دیتابیس به ریال ذخیره شده‌اند،
+     مقدار data-price-unit در تمپلیت را به "rial" تغییر بده. */
+  const PRICE_UNIT = root.dataset.priceUnit || 'toman';
+  const formatter = new Intl.NumberFormat('fa-IR');
+
+  const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+  const toPersian = (str) =>
+    str.replace(/[0-9]/g, (d) => PERSIAN_DIGITS[d]).replace(/\./g, '٫');
+
+  /* ---------- ۱. فرمت قیمت به تومان ---------- */
+  function formatPrice(raw) {
+    const num = Number(String(raw).replace(/[^\d.]/g, ''));
+    if (!Number.isFinite(num) || num === 0) return formatter.format(0);
+    const toman = PRICE_UNIT === 'rial' ? num / 10 : num;
+    return formatter.format(Math.round(toman));
+  }
+
+  root.querySelectorAll('[data-price]').forEach((el) => {
+    el.textContent = formatPrice(el.dataset.price);
+  });
+
+  /* ---------- ۲. تبدیل اعداد انگلیسی به فارسی در متن‌ها ---------- */
+  root.querySelectorAll('[data-num]').forEach((el) => {
+    el.childNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        node.nodeValue = toPersian(node.nodeValue);
+      }
+    });
+  });
+
+  /* ---------- ۳. مرتب‌سازی با تغییر select ---------- */
+  const sortSelect = document.getElementById('cpSort');
+  if (sortSelect) {
+    sortSelect.addEventListener('change', () => sortSelect.form.submit());
+  }
+
+  /* ---------- ۴. صفحه‌بندی با حفظ فیلتر و مرتب‌سازی ---------- */
+  root.querySelectorAll('.cp-pagination a[data-page]').forEach((link) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('page', link.dataset.page);
+    link.href = url.pathname + url.search;
+  });
+
+  /* ---------- ۵. drawer فیلتر در موبایل ---------- */
+  const sidebar = document.getElementById('cpSidebar');
+  const toggle = document.getElementById('cpFilterToggle');
+  const closeBtn = document.getElementById('cpFilterClose');
+  const overlay = document.getElementById('cpOverlay');
+
+  if (sidebar && toggle && overlay) {
+    const setOpen = (open) => {
+      sidebar.classList.toggle('is-open', open);
+      overlay.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open && closeBtn) closeBtn.focus();
+      if (!open) toggle.focus();
+    };
+
+    toggle.addEventListener('click', () => setOpen(true));
+    overlay.addEventListener('click', () => setOpen(false));
+    if (closeBtn) closeBtn.addEventListener('click', () => setOpen(false));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebar.classList.contains('is-open')) setOpen(false);
+    });
+
+    // با بزرگ شدن صفحه، drawer رو ببند
+    window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+})();
+/* ---------- ۶. افزودن به سبد بدون رفرش ---------- */
+const toast = document.createElement('div');
+toast.className = 'cp-toast';
+toast.setAttribute('role', 'status');
+toast.setAttribute('aria-live', 'polite');
+document.body.appendChild(toast);
+
+let toastTimer;
+function showToast(message, isError) {
+  toast.textContent = message;
+  toast.classList.toggle('is-error', !!isError);
+  toast.classList.add('is-visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+}
+
+function getCsrfToken(form) {
+  const input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+  return input ? input.value : '';
+}
+
+function updateCartCount(count) {
+  // اگر در هدر سایت یک عنصر با این id دارید، شمارنده را به‌روز می‌کند
+  const badge = document.getElementById('cart-count');
+  if (badge && typeof count !== 'undefined') {
+    badge.textContent = toPersian(String(count));
+    badge.hidden = Number(count) === 0;
+  }
+}
+
+root.querySelectorAll('[data-add-to-cart]').forEach((form) => {
+  form.addEventListener('submit', async (e) => {
+    const btn = form.querySelector('button[type="submit"]');
+    if (!btn) return; // حالت لینک (چند variant) خودش هدایت می‌شه
+
+    e.preventDefault();
+    if (btn.disabled) return;
+
+    const label = btn.querySelector('.cp-add-label');
+    const originalText = label ? label.textContent : '';
+    btn.disabled = true;
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCsrfToken(form),
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json',
+        },
+        body: new FormData(form),
+        credentials: 'same-origin',
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || 'خطا در افزودن محصول');
+      }
+
+      btn.classList.add('is-added');
+      if (label) label.textContent = 'افزوده شد';
+      showToast('به سبد خرید اضافه شد');
+      updateCartCount(data.cart_count);
+
+      setTimeout(() => {
+        btn.classList.remove('is-added');
+        if (label) label.textContent = originalText;
+      }, 1800);
+    } catch (err) {
+      showToast(err.message || 'مشکلی پیش آمد، دوباره تلاش کنید', true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+});

@@ -1,0 +1,153 @@
+
+{% load static %}
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="ai-robot" viewBox="0 0 24 24">
+        <circle cx="12" cy="3" r="1.4" fill="currentColor" />
+        <path d="M12 4.5v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <rect x="4.5" y="6.5" width="15" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="9.3" cy="12" r="1.5" fill="currentColor" />
+        <circle cx="14.7" cy="12" r="1.5" fill="currentColor" />
+        <path d="M9.5 15.4c1.6 1 3.4 1 5 0" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" />
+    </symbol>
+
+    <symbol id="ai-send" viewBox="0 0 24 24">
+        <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+
+    <symbol id="ai-ticks" viewBox="0 0 16 16">
+        <path d="M1 8.5l3 3 5.5-6M6.5 11.5l5.5-6.5" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+</svg>
+
+<div
+    class="ai-chat-widget"
+    id="aiChatWidget"
+    data-endpoint="/ai/chat/"
+    data-chat-scope="{% if request.user.is_authenticated %}user-{{ request.user.pk }}{% else %}guest{% endif %}"
+>
+
+    <button
+        type="button"
+        class="ai-chat-toggle"
+        id="aiChatToggle"
+        aria-label="باز کردن دستیار هوشمند"
+        aria-controls="aiChatBox"
+        aria-expanded="false"
+    >
+        <svg class="ai-icon" aria-hidden="true">
+            <use href="#ai-robot" />
+        </svg>
+    </button>
+
+    <section
+        class="ai-chat-box"
+        id="aiChatBox"
+        role="dialog"
+        aria-labelledby="aiChatTitle"
+        aria-hidden="true"
+    >
+
+        <header class="ai-chat-header">
+
+            <div class="ai-chat-identity">
+                <span class="ai-avatar ai-avatar-lg" aria-hidden="true">
+                    <svg class="ai-icon">
+                        <use href="#ai-robot" />
+                    </svg>
+                </span>
+
+                <div class="ai-chat-titles">
+                    <h3 id="aiChatTitle">دستیار هوشمند</h3>
+
+                    <p>
+                        <span class="ai-status-dot" aria-hidden="true"></span>
+                        همیشه آماده کمک به شماست
+                    </p>
+                </div>
+            </div>
+
+            <div class="ai-chat-actions">
+
+                <div class="ai-menu-wrap">
+                    <button
+                        type="button"
+                        class="ai-icon-btn"
+                        id="aiMenuBtn"
+                        aria-label="گزینه‌ها"
+                        aria-haspopup="menu"
+                        aria-expanded="false"
+                    >⋯</button>
+
+                    <div class="ai-menu" id="aiMenu" role="menu" hidden>
+                        <button
+                            type="button"
+                            role="menuitem"
+                            id="aiClearBtn"
+                        >
+                            پاک کردن گفتگو
+                        </button>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="ai-icon-btn"
+                    id="aiChatClose"
+                    aria-label="بستن چت"
+                >×</button>
+
+            </div>
+        </header>
+
+        <div
+            class="ai-chat-messages"
+            id="aiChatMessages"
+            aria-live="polite"
+            aria-relevant="additions"
+        ></div>
+
+        <div
+            class="ai-chat-suggestions"
+            id="aiChatSuggestions"
+            hidden
+        ></div>
+
+        <form
+            class="ai-chat-form"
+            id="aiChatForm"
+            autocomplete="off"
+        >
+            {% csrf_token %}
+
+            <textarea
+                id="aiChatInput"
+                class="ai-chat-input"
+                rows="1"
+                placeholder="پیام خود را بنویسید..."
+                maxlength="1000"
+                dir="auto"
+                aria-label="پیام شما"
+            ></textarea>
+
+            <button
+                type="submit"
+                id="aiChatSend"
+                class="ai-send-btn"
+                aria-label="ارسال پیام"
+            >
+                <svg class="ai-icon ai-send-icon" aria-hidden="true">
+                    <use href="#ai-send" />
+                </svg>
+            </button>
+
+        </form>
+
+    </section>
+</div>
+
+<link rel="stylesheet" href="{% static 'css/ai-chat.css' %}">
+<script src="{% static 'js/ai-chat.js' %}" defer></script>

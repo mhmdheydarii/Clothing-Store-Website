@@ -2,162 +2,208 @@
 {% load static %}
 
 {% block content %}
-<!-- PAGE HEADER -->
-<section class="page-header">
-  <div class="container">
-    <div class="breadcrumb">
-      <a href="{% url 'website:index' %}">خانه</a> / پیراهن‌ها
-    </div>
-    <h1>همهٔ پیراهن‌ها</h1>
-    <p>مجموعه‌ای از پیراهن‌های کلاسیک، اسپرت، کتان و راه‌راه با پارچهٔ اصل.</p>
-  </div>
-</section>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
-<!-- PRODUCTS -->
-<section class="products-section">
-  <div class="container">
-    <div class="catalog-layout">
+  <div class="catalog-page" data-price-unit="toman">
 
-      <!-- SIDEBAR -->
-      <aside class="catalog-sidebar">
-        <form method="get" action="">
+    <!-- HEADER -->
+    <section class="cp-header">
+      <div class="container">
+        <nav class="cp-breadcrumb" aria-label="مسیر صفحه">
+          <a href="{% url 'website:index' %}">خانه</a>
+          <span aria-hidden="true">/</span>
+          <span>پیراهن‌ها</span>
+        </nav>
+        <h1>همهٔ پیراهن‌ها</h1>
+        <p>مجموعه‌ای از پیراهن‌های کلاسیک، اسپرت، کتان و راه‌راه با پارچهٔ اصل.</p>
+      </div>
+    </section>
 
-          <div class="filter-group">
-            <h4>دسته‌بندی</h4>
-            <div class="filter-bar" style="flex-direction:column; align-items:flex-start;">
+    <section class="cp-body container">
+      <div class="cp-layout">
 
-              <a href="?" class="chip {% if not request.GET.category %}active{% endif %}">همه</a>
+        <!-- SIDEBAR -->
+        <div class="cp-overlay" id="cpOverlay" hidden></div>
 
-              {% for cat in categories %}
-              <a href="?category={{ cat.slug }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}"
-                name="category" id="category-filter"
-                class="chip {% if request.GET.category == cat.slug %}active{% endif %}">
+        <aside class="cp-sidebar" id="cpSidebar" aria-label="فیلتر محصولات">
+          <div class="cp-sidebar-head">
+            <h2>دسته‌بندی</h2>
+            <button type="button" class="cp-close" id="cpFilterClose" aria-label="بستن فیلترها">×</button>
+          </div>
+
+          <ul class="cp-cats">
+            <li>
+              <a href="?{% if request.GET.sort %}sort={{ request.GET.sort|urlencode }}{% endif %}"
+                class="cp-cat {% if not request.GET.category %}is-active{% endif %}" {% if not request.GET.category %}aria-current="page" {% endif %}>
+                همه
+              </a>
+            </li>
+            {% for cat in categories %}
+            <li>
+              <a href="?category={{ cat.slug|urlencode }}{% if request.GET.sort %}&amp;sort={{ request.GET.sort|urlencode }}{% endif %}"
+                class="cp-cat {% if request.GET.category == cat.slug %}is-active{% endif %}" {% if request.GET.category == cat.slug %}aria-current="page" {% endif %}>
                 {{ cat.name }}
               </a>
-              {% endfor %}
-            </div>
+            </li>
+            {% endfor %}
+          </ul>
 
-            <div class="filter-group">
-              <h4>راهنمای سایز</h4>
-              <a href="blog-post.html?slug=size-guide" class="size-guide-link">راهنمای سایزبندی ←</a>
-            </div>
+          <div class="cp-size-guide">
+            <h2>راهنمای سایز</h2>
+            <a href="blog-post.html?slug=size-guide">راهنمای سایزبندی ←</a>
+          </div>
+        </aside>
 
-        </form>
-      </aside>
+        <!-- MAIN -->
+        <div class="cp-main">
 
-      <!-- GRID -->
-      <div>
-
-        <!-- TOOLBAR -->
-        <div class="catalog-toolbar">
-          <span class="result-count">
-            <!-- تعداد محصولات -->
-            {{object_list.count}}
-          </span>
-          <form action=".">
-            {% if request.GET.category %}
-            <input type="hidden" name="category" value="{{ request.GET.category }}">
-            {% endif %}
-            <select class="sort-select" name="sort" onchange="this.form.submit()">
-              <option value="">مرتب‌سازی پیش‌فرض</option>
-              <option value="-price">قیمت: کم به زیاد</option>
-              <option value="price">قیمت: زیاد به کم</option>
-              <option value="-created_date">جدیدترین</option>
-            </select>
-          </form>
-        </div>
-
-        {% if object_list %}
-        <div class="product-grid">
-
-          {% for object in object_list %}
-          <article class="product-card">
-            <div class="product-thumb">
-
-              {% if object.discount_percent > 0 %}
-              <span class="product-badge">{{ object.discount_percent }}٪ تخفیف</span>
+          <!-- TOOLBAR -->
+          <div class="cp-toolbar">
+            <div class="cp-toolbar-start">
+              <button type="button" class="cp-filter-toggle" id="cpFilterToggle" aria-expanded="false" aria-controls="cpSidebar">
+                فیلترها
+              </button>
+              <p class="cp-count">
+                <span data-num>{% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ object_list|length }}{% endif %}</span>
+                محصول
+              </p>
+              {% if request.GET.category or request.GET.q %}
+              <a class="cp-clear" href="?{% if request.GET.sort %}sort={{ request.GET.sort|urlencode }}{% endif %}">پاک کردن فیلتر ×</a>
               {% endif %}
+            </div>
 
-              <a href="{% url 'shop:product-detail' slug=object.slug %}">
-                {% with object.product_images.all as imgs %}
+            <div class="cp-tools">
+              <form method="get" action="" class="cp-search" role="search">
+                {% if request.GET.category %}
+                <input type="hidden" name="category" value="{{ request.GET.category }}">
+                {% endif %}
+                {% if request.GET.sort %}
+                <input type="hidden" name="sort" value="{{ request.GET.sort }}">
+                {% endif %}
+                <label for="cpSearch" class="sr-only">جستجوی محصول</label>
+                <input type="search"
+                      id="cpSearch"
+                      name="q"
+                      value="{{ request.GET.q|default:'' }}"
+                      placeholder="جستجوی پیراهن..."
+                      class="cp-search-input"
+                      autocomplete="off">
+                <button type="submit" class="cp-search-btn" aria-label="جستجو">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                </button>
+              </form>
+
+              <form method="get" action="" class="cp-sort">
+                {% if request.GET.category %}
+                <input type="hidden" name="category" value="{{ request.GET.category }}">
+                {% endif %}
+                {% if request.GET.q %}
+                <input type="hidden" name="q" value="{{ request.GET.q }}">
+                {% endif %}
+                <label for="cpSort">مرتب‌سازی:</label>
+                <select id="cpSort" name="sort" class="cp-select">
+                  <option value="" {% if not request.GET.sort %}selected{% endif %}>پیش‌فرض</option>
+                  <option value="price" {% if request.GET.sort == "price" %}selected{% endif %}>قیمت: کم به زیاد</option>
+                  <option value="-price" {% if request.GET.sort == "-price" %}selected{% endif %}>قیمت: زیاد به کم</option>
+                  <option value="-created_date" {% if request.GET.sort == "-created_date" %}selected{% endif %}>جدیدترین</option>
+                </select>
+                <noscript><button type="submit" class="cp-clear">اعمال</button></noscript>
+              </form>
+            </div>
+          </div>
+
+          <!-- GRID -->
+          {% if object_list %}
+          <div class="cp-grid">
+            {% for object in object_list %}
+            <article class="cp-card">
+
+              <a class="cp-media" href="{% url 'shop:product-detail' slug=object.slug %}" tabindex="-1"
+                aria-hidden="true">
+                {% if object.discount_percent > 0 %}
+                <span class="cp-badge" data-num>{{ object.discount_percent }}٪ تخفیف</span>
+                {% endif %}
+
+                {% with imgs=object.product_images.all %}
                 {% for img in imgs %}
                 {% if img.is_main %}
-                <img src="{{ img.image.url }}" alt="{{ object.name }}" loading="lazy">
+                <img src="{{ img.image.url }}" alt="{{ object.name }}" loading="lazy" decoding="async">
                 {% endif %}
                 {% endfor %}
                 {% endwith %}
               </a>
 
-            </div>
-            <div class="product-info">
-              <span class="product-cat">{{ object.category.name }}</span>
-              <a href="{% url 'shop:product-detail' slug=object.slug %}" style="color:inherit;">
-                <h3 class="product-name">{{ object.name }}</h3>
-              </a>
+              <div class="cp-info">
+                <span class="cp-cat-label">{{ object.category.name }}</span>
 
-              <div class="product-rating" style="display:flex; align-items:center; gap:6px; margin:4px 0;">
-                <div class="stars-display" style="display:flex; direction:ltr;">
-                  {% for i in "12345" %}
-                  <span class="star"
-                    style="font-size:18px; font-weight:bold; {% if forloop.counter <= object.avg_rate %}color:#FFC107;{% else %}color:#d9d9d9;{% endif %}">★</span>
+                <h3 class="cp-name">
+                  <a href="{% url 'shop:product-detail' slug=object.slug %}">{{ object.name }}</a>
+                </h3>
+
+                <div class="cp-rating" title="امتیاز {{ object.avg_rate|default:0|floatformat:1 }} از ۵">
+                  <span class="cp-stars" aria-hidden="true">
+                    <span class="cp-stars-bg">★★★★★</span>
+                    <span class="cp-stars-fill"
+                      style="width: {% widthratio object.avg_rate|default:0 5 100 %}%">★★★★★</span>
+                  </span>
+                  <span class="cp-rate-num" data-num>({{ object.avg_rate|default:0|floatformat:1 }})</span>
+                </div>
+
+                <div class="cp-swatches">
+                  {% for color in object.get_colors %}
+                  <span class="cp-swatch" style="--c: {{ color.code }}" title="{{ color.name }}" role="img"
+                    aria-label="{{ color.name }}"></span>
                   {% endfor %}
                 </div>
-                <span style="font-size:14px; font-weight:600; color:#666;">
-                  ({{ object.avg_rate|default:"0"|floatformat:1 }})
-                </span>
-              </div>
-              <div class="swatches">
-                {% for color in object.get_colors %}
-                <span class="swatch" style="background:{{ color.code }}" title="{{ color.name }}"></span>
-                {% endfor %}
-              </div>
-              <div class="product-bottom">
-                {% if object.discount_percent %}
-                <del class="product-price formatted-price">
-                  {{ object.price }}
-                </del>
-                <div class="formatted-price product-price ">
-                  {{ object.get_price }}<span></span>
-                </div>
-                {% else %}
-                <div class="formatted-price product-price">
-                  {{ object.price}}<span></span>
-                </div>
-                {% endif %}
-              </div>
-          </article>
-          {% empty %}
-          <p style="grid-column:1/-1; text-align:center; color:#8a8275; padding:60px 0;">
-            محصولی پیدا نشد.
-          </p>
-          {% endfor %}
 
-          {% endif %}
-        </div>
-        <!-- /PRODUCT GRID -->
+                <div class="cp-price-row">
+                  {% if object.discount_percent > 0 %}
+                  <del class="cp-old" data-price="{{ object.price }}">{{ object.price }}</del>
+                  <span class="cp-now" data-price="{{ object.get_price }}">{{ object.get_price }}</span>
+                  {% else %}
+                  <span class="cp-now" data-price="{{ object.price }}">{{ object.price }}</span>
+                  {% endif %}
+                  <span class="cp-unit">تومان</span>
+                </div>
+              </div>
 
-        {% if page_obj.has_other_pages %}
-        <div class="pagination" style="display:flex; justify-content:center; gap:8px; margin-top:50px;">
-          {% if page_obj.has_previous %}
-          <button class="chip" onclick="changePage(`{{page_obj.previous_page_number}}`)">قبلی</button>
-          {% endif %}
-          {% for i in page_obj.paginator.page_range %}
-          {% if i == page_obj.number %}
-          <button class="chip active" onclick="changePage(`{{i}}`)">{{i}}</button>
+            </article>
+            {% endfor %}
+          </div>
           {% else %}
-          <button class="chip" onclick="changePage(`{{i}}`)">{{i}}</button>
+          <div class="cp-empty">
+            <p>محصولی با این فیلتر پیدا نشد.</p>
+            <a href="?" class="cp-clear">مشاهدهٔ همهٔ محصولات</a>
+          </div>
           {% endif %}
-          {% endfor %}
-          {% if page_obj.has_next %}
-          <button class="chip" onclick="changePage(`{{page_obj.next_page_number}}`)">بعدی</button>
+
+          <!-- PAGINATION -->
+          {% if page_obj.has_other_pages %}
+          <nav class="cp-pagination" aria-label="صفحه‌بندی">
+            {% if page_obj.has_previous %}
+            <a class="cp-page" data-page="{{ page_obj.previous_page_number }}"
+              href="?page={{ page_obj.previous_page_number }}">قبلی</a>
+            {% endif %}
+
+            {% for i in page_obj.paginator.page_range %}
+            {% if i == page_obj.number %}
+            <span class="cp-page is-active" aria-current="page">{{ i }}</span>
+            {% else %}
+            <a class="cp-page" data-page="{{ i }}" href="?page={{ i }}">{{ i }}</a>
+            {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <a class="cp-page" data-page="{{ page_obj.next_page_number }}"
+              href="?page={{ page_obj.next_page_number }}">بعدی</a>
+            {% endif %}
+          </nav>
           {% endif %}
+
         </div>
-        {% endif %}
-
       </div>
-      <!-- /GRID -->
-
-    </div>
+    </section>
   </div>
-</section>
+
+  <script src="{% static 'js/main.js' %}" defer></script>
 {% endblock %}
