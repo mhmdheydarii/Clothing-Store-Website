@@ -7,17 +7,18 @@
   <div class="catalog-page" data-price-unit="toman">
 
     <!-- HEADER -->
-    <section class="cp-header">
+    <section class="page-header">
       <div class="container">
-        <nav class="cp-breadcrumb" aria-label="مسیر صفحه">
+        <nav class="breadcrumb" aria-label="مسیر صفحه">
           <a href="{% url 'website:index' %}">خانه</a>
           <span aria-hidden="true">/</span>
-          <span>پیراهن‌ها</span>
+          <span>لباستو</span>
         </nav>
-        <h1>همهٔ پیراهن‌ها</h1>
-        <p>مجموعه‌ای از پیراهن‌های کلاسیک، اسپرت، کتان و راه‌راه با پارچهٔ اصل.</p>
+        <h1>همهٔ محصولات</h1>
+        <p>مجموعه‌ای متنوع از پوشاک مردانه؛ از تیشرت و پیراهن تا دورس، هودی و کاپشن، با طراحی‌های جذاب و کیفیتی ماندگار.</p>
       </div>
     </section>
+
 
     <section class="cp-body container">
       <div class="cp-layout">
@@ -85,7 +86,7 @@
                       id="cpSearch"
                       name="q"
                       value="{{ request.GET.q|default:'' }}"
-                      placeholder="جستجوی پیراهن..."
+                      placeholder="جستجو در لباستو..."
                       class="cp-search-input"
                       autocomplete="off">
                 <button type="submit" class="cp-search-btn" aria-label="جستجو">

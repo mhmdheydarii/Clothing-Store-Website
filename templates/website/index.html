@@ -2,32 +2,34 @@
 {% load static %}
 {% load shop_tags %}
 {% load blog_tags %}
+
 {% block content %}
+
 <!-- ==================== HERO ==================== -->
 <section class="hero">
   <div class="container hero-inner">
     <div class="hero-text">
-      <span class="eyebrow">مجموعهٔ بهار و تابستان ۱۴۰۴</span>
-      <h1 class="hero-title">پیراهنی که<br>به تنش <span>می‌نشینی</span></h1>
+      <span class="eyebrow">استایل تازه، انتخاب تازه</span>
+      <h1 class="hero-title">استایلی که<br>به <span>تو میاد</span></h1>
       <p class="hero-desc">
-        پارچهٔ ۱۰۰٪ نخ پنبه، دوخت دست‌دوز یقه و آستین، و الگوهایی که برای بدن ایرانی طراحی شده‌اند.
+        مجموعه‌ای متنوع از پوشاک مردانه با مدل‌های جذاب، کیفیت مطلوب و طراحی‌های به‌روز؛ برای استایلی که با سلیقهٔ تو هماهنگ است.
       </p>
       <div class="hero-actions">
-        <a href="{% url 'shop:products' %}" class="btn btn-primary">دیدن پیراهن‌ها</a>
+        <a href="{% url 'shop:products' %}" class="btn btn-primary">دیدن محصولات</a>
         <a href="{% url 'website:about' %}" class="btn btn-ghost">داستان ما</a>
       </div>
       <div class="hero-stats">
-        <div><strong>۱۲+</strong><span>ساعت دوخت دستی</span></div>
+        <div><strong>تنوع</strong><span>مدل‌های متنوع پوشاک</span></div>
         <div><strong>۴۸</strong><span>ساعت ارسال به سراسر کشور</span></div>
-        <div><strong>۷</strong><span>روز ضمانت بازگشت</span></div>
+        <div><strong>۷</strong><span>روز فرصت بازگشت کالا</span></div>
       </div>
     </div>
     <div class="hero-visual">
       <div class="hero-card">
         <img src="{% static 'img/index-page/shirt.webp' %}"
-             alt="پیراهن مردانه" loading="eager">
+             alt="مجموعه پوشاک مردانه لباستو" loading="eager">
       </div>
-      <div class="hero-tag"><span>دوخت ویژه</span></div>
+      <div class="hero-tag"><span>استایل متفاوت</span></div>
     </div>
   </div>
   <div class="tape-divider" aria-hidden="true">
@@ -44,23 +46,23 @@
   <div class="container trust-grid">
     <div class="trust-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V6l7-3z"/></svg>
-      <h3>پارچهٔ اصل</h3>
-      <p>تأمین مستقیم از کارخانه‌های منتخب نساجی</p>
+      <h3>توجه به کیفیت</h3>
+      <p>انتخاب محصولات با توجه به کیفیت و جزئیات</p>
     </div>
     <div class="trust-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="13" height="10" rx="1.5"/><path d="M16 10h3l2 2.5V17h-5"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="17.5" cy="18.5" r="1.5"/></svg>
-      <h3>ارسال سریع</h3>
-      <p>تحویل به سراسر ایران، حداکثر ۴۸ ساعت</p>
+      <h3>ارسال به سراسر ایران</h3>
+      <p>ارسال سفارش‌ها به تمام نقاط کشور</p>
     </div>
     <div class="trust-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-      <h3>هفت روز بازگشت</h3>
-      <p>اگه پارچه یا اندازه دلت رو نبرد، برمی‌گردونیم</p>
+      <h3>هفت روز فرصت بازگشت</h3>
+      <p>فرصتی برای بررسی و اطمینان از خرید</p>
     </div>
     <div class="trust-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-4.5-9.5-9C0.7 8 2 4 6 4c2 0 3.5 1.2 4.5 2.5C11.5 5.2 13 4 15 4c4 0 5.3 4 3.5 8C16 16.5 12 21 12 21z"/></svg>
-      <h3>ساخته‌شده با دقت</h3>
-      <p>هر پیراهن قبل از بسته‌بندی بازرسی دستی می‌شود</p>
+      <h3>خرید با خیال راحت</h3>
+      <p>تلاش برای تجربه‌ای رضایت‌بخش از خرید</p>
     </div>
   </div>
 </section>
@@ -68,17 +70,18 @@
 
 {% show_discounted_products %}
 
+
 <!-- ==================== LOOKBOOK ==================== -->
 <section class="lookbook">
   <div class="lookbook-img">
     <img src="{% static 'img/index-page/proccess.jpg' %}"
-         alt="مجموعهٔ کتان" loading="lazy">
+         alt="مجموعه پوشاک مردانه" loading="lazy">
   </div>
   <div class="lookbook-text">
-    <span class="eyebrow">مجموعهٔ کتان</span>
-    <h2>برای روزهای گرم،<br>سبک و خوش‌دوخت</h2>
-    <p>کتان طبیعی، نفس‌کش و خوش‌افت؛ مناسب سفر، کار و عصرهای تابستانی.</p>
-    <a href="{% url 'shop:products' %}" class="btn btn-dark">مشاهدهٔ مجموعه</a>
+    <span class="eyebrow">استایل روزمره</span>
+    <h2>برای هر روز،<br>با سلیقهٔ خودت</h2>
+    <p>از تیشرت و پیراهن تا دورس، هودی و کاپشن؛ انتخاب‌های متنوع برای ساختن استایلی که دوستش داری.</p>
+    <a href="{% url 'shop:products' %}" class="btn btn-dark">مشاهدهٔ محصولات</a>
   </div>
 </section>
 
@@ -87,9 +90,9 @@
 <section class="blog-section">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">وبلاگ پیراهن‌کده</span>
-      <h2>راهنمای خرید و نگهداری</h2>
-      <p>هر چه باید دربارهٔ سایز، انتخاب و نگهداری پیراهن بدانید.</p>
+      <span class="eyebrow">مجلهٔ لباستو</span>
+      <h2>راهنمای استایل و پوشاک</h2>
+      <p>از انتخاب لباس و سایزبندی تا نکات کاربردی نگهداری از پوشاک.</p>
     </div>
 
     {% show_latest_posts %}
@@ -105,15 +108,15 @@
 <section class="newsletter">
   <div class="container newsletter-inner">
     <div>
-      <h2>زودتر از همه باخبر شو</h2>
-      <p>از مجموعه‌های جدید و تخفیف‌های ویژه، با خبر شو.</p>
+      <h2>از لباستو جا نمون!</h2>
+      <p>از جدیدترین محصولات، مجموعه‌ها و تخفیف‌های ویژه باخبر شو.</p>
     </div>
     <form action="{% url 'website:newsletter' %}" method="post" class="newsletter-form">
       {% csrf_token %}
       <input type="email" required placeholder="ایمیل شما" name="email">
-      
       <button type="submit">عضویت</button>
     </form>
   </div>
 </section>
+
 {% endblock %}

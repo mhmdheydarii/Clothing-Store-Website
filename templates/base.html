@@ -6,8 +6,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>پیراهن‌کده | پیراهن مردانه با دوخت اصیل</title>
-  <meta name="description" content="پیراهن‌کده؛ فروشگاه پیراهن مردانه با پارچه اصل و دوخت خاص.">
+  <title>لباستو | فروشگاه آنلاین پوشاک مردانه</title>
+  <meta name="description" content="لباستو؛ فروشگاه آنلاین پوشاک مردانه با مجموعه‌ای متنوع از تیشرت، پیراهن، دورس، هودی، کاپشن و لباس‌های روزمره.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -21,20 +21,21 @@
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a href="{% url 'website:index' %}" class="logo">
-        <span class="logo-mark">پ</span>
-        <span class="logo-text">پیراهن‌کده</span>
+        <span class="logo-mark">ل</span>
+        <span class="logo-text">لباستو</span>
       </a>
 
       <nav class="main-nav">
         <a class="nav-link {% if request.resolver_match.view_name == 'website:index' %} active-link {% endif %}"
           href="{% url 'website:index' %}">خانه</a>
         <a class="nav-link {% if request.resolver_match.view_name == 'shop:products' %} active-link {% endif %}"
-          href="{% url 'shop:products' %}">پیراهن‌ها</a>
-        <a href="{% url 'blog:post-list' %}" class="nav-link">وبلاگ</a>
+          href="{% url 'shop:products' %}">محصولات</a>
+        <a class="nav-link {% if request.resolver_match.view_name == 'blog:post-list' %} active-link {% endif %}"
+          href="{% url 'blog:post-list' %}">مجلهٔ لباستو</a>
         <a class="nav-link {% if request.resolver_match.view_name == 'website:about' %} active-link {% endif %}"
           href="{% url 'website:about' %}">درباره ما</a>
         <a class="nav-link {% if request.resolver_match.view_name == 'website:contact' %} active-link {% endif %}"
-          href="{% url 'website:contact' %}">تماس</a>
+          href="{% url 'website:contact' %}">تماس با ما</a>
       </nav>
 
       <div class="header-actions">
@@ -88,15 +89,15 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="{% url 'website:index' %}" class="logo">
-          <span class="logo-mark">پ</span>
-          <span class="logo-text">پیراهن‌کده</span>
+          <span class="logo-mark">ل</span>
+          <span class="logo-text">لباستو</span>
         </a>
-        <p>پیراهن مردانه با پارچهٔ اصل و دوخت اصیل ایرانی.</p>
+        <p>لباستو؛ انتخابی متنوع برای استایل روزمرهٔ تو.</p>
       </div>
       <div class="footer-col">
         <h4>فروشگاه</h4>
-        <a href="{% url 'shop:products' %}">همهٔ پیراهن‌ها</a>
-        <a href="{% url 'blog:post-list' %}">وبلاگ</a>
+        <a href="{% url 'shop:products' %}">همهٔ محصولات</a>
+        <a href="{% url 'blog:post-list' %}">مجلهٔ لباستو</a>
         <a href="{% url 'website:about' %}">درباره ما</a>
       </div>
       <div class="footer-col">
@@ -113,7 +114,7 @@
       </div>
     </div>
     <div class="container footer-bottom">
-      <p>© ۱۴۰۴ mhmdheydarii. تمامی حقوق محفوظ است.</p>
+      <p>© ۱۴۰۵ لباستو. تمامی حقوق محفوظ است.</p>
     </div>
   </footer>
 

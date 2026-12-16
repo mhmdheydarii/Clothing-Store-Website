@@ -1,6 +1,7 @@
+
 {% extends 'errors/base.html' %}
 
-{% block title %}صفحه پیدا نشد | پیراهن‌کده{% endblock %}
+{% block title %}صفحه پیدا نشد | لباستو{% endblock %}
 {% block content %}
 <main class="error-main">
   <section class="error-hero">
@@ -8,15 +9,15 @@
 
       <div class="error-text">
         <span class="error-eyebrow">خطای ۴۰۴ · صفحه پیدا نشد</span>
-        <h1 class="error-title">این پیراهن <span>توی گنجه نیست</span></h1>
-        <p class="error-desc">صفحه‌ای که دنبالش هستید حذف شده، آدرسش عوض شده یا از اول وجود نداشته. میتوانید به فروشگاه برگردید.</p>
+        <h1 class="error-title">این صفحه <span>پیدا نشد!</span></h1>
+        <p class="error-desc">صفحه‌ای که دنبالش هستید ممکن است حذف شده باشد، آدرس آن تغییر کرده باشد یا دیگر در دسترس نباشد. می‌توانید به فروشگاه برگردید و محصولات دیگر را ببینید.</p>
         <div class="error-actions">
-          <a href="{% url 'shop:products' %}" class="btn btn-primary">دیدن پیراهن‌ها</a><a href="{% url 'website:index' %}" class="btn btn-ghost">صفحهٔ اصلی</a>
+          <a href="{% url 'shop:products' %}" class="btn btn-primary">مشاهدهٔ محصولات</a><a href="{% url 'website:index' %}" class="btn btn-ghost">صفحهٔ اصلی</a>
         </div>
       </div>
 
       <div class="error-visual" aria-hidden="true">
-        <span class="error-badge">گم‌شده</span>
+        <span class="error-badge">صفحه گم شده</span>
         <div class="error-code">404</div>
         <div class="error-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 8 20l7 8 6-4v32h22V24l6 4 7-8-14-10c-2 5-6 8-10 8s-8-3-10-8z"/><line x1="26" y1="36" x2="38" y2="48"/><line x1="38" y1="36" x2="26" y2="48"/></svg></div>
       </div>
@@ -30,17 +31,18 @@
       </svg>
     </div>
   </section>
+
 <section class="quick-links">
   <div class="container">
     <h2>شاید این صفحات به کارتان بیایند</h2>
     <div class="quick-grid">
       <a class="quick-card" href="{% url 'shop:products' %}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3c-1 2-2.5 3-4 3S9 5 8 3z"/></svg>
-        <strong>پیراهن‌ها</strong><span>مشاهدهٔ همهٔ مدل‌ها</span>
+        <strong>همهٔ محصولات</strong><span>مشاهدهٔ انواع پوشاک</span>
       </a>
       <a class="quick-card" href="{% url 'blog:post-list' %}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
-        <strong>وبلاگ</strong><span>راهنمای سایز و خرید</span>
+        <strong>مجلهٔ لباستو</strong><span>راهنمای استایل و خرید</span>
       </a>
       <a class="quick-card" href="{% url 'cart:cart-products' %}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h2l2.2 11.1a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9" cy="21" r="1.3"/><circle cx="18" cy="21" r="1.3"/></svg>
@@ -48,12 +50,11 @@
       </a>
       <a class="quick-card" href="{% url 'website:contact' %}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v16H4z"/><path d="m22 6-10 7L2 6"/></svg>
-        <strong>تماس با ما</strong><span>پشتیبانی ۹ تا ۱۸</span>
+        <strong>تماس با ما</strong><span>پاسخ‌گوی شما هستیم</span>
       </a>
     </div>
   </div>
 </section>
-
 
 </main>
 {% endblock %}

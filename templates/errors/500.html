@@ -1,6 +1,7 @@
+
 {% extends 'errors/base.html' %}
 
-{% block title %}خطای سرور | پیراهن‌کده{% endblock %}
+{% block title %}خطای سرور | لباستو{% endblock %}
 
 {% block content %}
 <main class="error-main">
@@ -9,18 +10,18 @@
 
       <div class="error-text">
         <span class="error-eyebrow">خطای ۵۰۰ · مشکل از سمت ما</span>
-        <h1 class="error-title">سوزن‌مان <span>شکست!</span></h1>
-        <p class="error-desc">مشکلی در سرور پیش آمده و تقصیر شما نیست. تیم فنی ما خبردار شده و دارد درستش می‌کند. چند لحظهٔ دیگر دوباره تلاش کنید.</p>
+        <h1 class="error-title">یه مشکلی <span>پیش اومده!</span></h1>
+        <p class="error-desc">متأسفانه مشکلی در سرور رخ داده و در حال حاضر امکان پردازش درخواست شما وجود ندارد. این مشکل از سمت ماست. لطفاً چند لحظه صبر کنید و دوباره تلاش کنید.</p>
         <div class="error-actions">
           <a href="{% url 'website:index' %}" class="btn btn-ghost">صفحهٔ اصلی</a>
         </div>
         <div class="error-extra">
-          <p class="retry-note">صفحه تا <strong id="retry-count">۳۰</strong> ثانیهٔ دیگر خودکار تازه می‌شود.</p>
+          <p class="retry-note">صفحه تا <strong id="retry-count">۳۰</strong> ثانیهٔ دیگر به‌صورت خودکار تازه می‌شود.</p>
         </div>
       </div>
 
       <div class="error-visual" aria-hidden="true">
-        <span class="error-badge">در دست تعمیر</span>
+        <span class="error-badge">در حال رفع مشکل</span>
         <div class="error-code">500</div>
         <div class="error-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="8"/><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M49 15l-5 5M20 44l-5 5"/></svg></div>
       </div>
