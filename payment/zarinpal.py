@@ -14,7 +14,7 @@ class ZarinPalSandbox:
     def payment_request(self, amount, description="پرداختی کاربر"):
         payload = {
             "merchant_id": self.merchant_id,
-            "amount": int(amount),
+            "amount": int(amount * 10),
             "callback_url": self._callback_url,
             "description": description,
         }
@@ -30,7 +30,7 @@ class ZarinPalSandbox:
     def payment_verify(self,amount,authority):
         payload = {
             "merchant_id": self.merchant_id,
-            "amount": int(amount),
+            "amount": int(amount * 10),
             "authority": authority
         }
         headers = {
