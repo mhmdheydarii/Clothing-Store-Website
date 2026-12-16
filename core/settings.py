@@ -51,10 +51,9 @@ INSTALLED_APPS = [
     "blog",
     "review",
     "ai_assistant",
-
     # Features
     "captcha",
-    'django_jalali',
+    "django_jalali",
 ]
 
 MIDDLEWARE = [
