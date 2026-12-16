@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # apps
+    # Apps
     "website",
     "accounts",
     "dashboard",
@@ -51,7 +51,10 @@ INSTALLED_APPS = [
     "blog",
     "review",
     "ai_assistant",
+
+    # Features
     "captcha",
+    'django_jalali',
 ]
 
 MIDDLEWARE = [

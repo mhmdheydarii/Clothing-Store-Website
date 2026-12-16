@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load shop_tags %}
+{% load jformat %}
 {% block content %}
 <!-- PAGE HEADER -->
 <section class="page-header">
@@ -188,7 +189,7 @@
               </div>
             </header>
             <p class="rv__text">{{ item.description }}</p>
-            <time class="rv__date" datetime="{{ item.created_date|date:'Y-m-d' }}">{{ item.created_date|date:"j F Y" }}</time>
+            <time class="rv__date" datetime="{{ item.created_date|date:'Y-m-d' }}">{{ item.created_date|jformat:"%Y/%m/%d" }}</time>
           </article>
           {% empty %}
           <div class="rv__empty">
