@@ -2073,3 +2073,5 @@ a.cp-page:hover { border-color: var(--cp-ink); }
 @media (max-width: 420px) {
   .pd-page .cp-now { font-size: 22px; }
 }
+.cp-similar { padding: 70px 0 0; }
+.cp-similar-title { font-size: 22px; font-weight: 800; margin: 0 0 24px; }

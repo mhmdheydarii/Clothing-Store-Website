@@ -1,59 +1,65 @@
 {% load static %}
 
-<h2 class="related-heading" style="margin-top:70px;">محصولات مشابه</h2>
-<div class="product-grid">
+<section class="catalog-page cp-similar">
+  <h2 class="cp-similar-title">محصولات مشابه</h2>
 
+  {% if similar_products %}
+  <div class="cp-grid">
     {% for product in similar_products %}
-    <article class="product-card">
-        <div class="product-thumb">
-            <a href="{% url 'shop:product-detail' slug=product.slug %}">
-                {% with product.product_images.all as imgs %}
-                {% for img in imgs %}
-                {% if img.is_main %}
-                <img src="{{img.image.url}}" alt="محصول مشابه" loading="lazy">
-                {% endif %}
-                {% endfor %}
-                {% endwith %}
-            </a>
-        </div>
-        <div class="product-info">
-            <span class="product-cat">{{product.category.name}}</span>
-            <a href="{% url 'shop:product-detail' slug=product.slug %}" style="color:inherit;">
-                <h3 class="product-name">{{product.name}}</h3>
-            </a>
-                <div class="product-rating" style="display:flex; align-items:center; gap:6px; margin:4px 0;">
-                    <div class="stars-display" style="display:flex; direction:ltr;">
-                        {% for i in "12345" %}
-                        <span class="star"
-                            style="font-size:18px; font-weight:bold; {% if forloop.counter <= product.avg_rate %}color:#FFC107;{% else %}color:#d9d9d9;{% endif %}">★</span>
-                        {% endfor %}
-                    </div>
-                    <span style="font-size:14px; font-weight:600; color:#666;">
-                        ({{ product.avg_rate|default:"0"|floatformat:1 }})
-                    </span>
-                </div>
+    <article class="cp-card">
 
-            <div class="swatches">
-                {% for color in product.get_colors %}
-                <span class="swatch" style="background:{{ color.code }}" title="{{ color.name }}"></span>
-                {% endfor %}
-            </div>
-            <div class="product-bottom">
-                {% if product.discount_percent %}
-                <del class="product-price formatted-price">
-                    <span>{{ product.price }}</span>
-                </del>
-                <div class="formatted-price product-price ">
-                    {{ product.get_price }}
-                </div>
-                {% else %}
-                <div class="formatted-price product-price">
-                    <span>{{ product.price}}</span>
-                </div>
-                {% endif %}
-            </div>
+      <a class="cp-media" href="{% url 'shop:product-detail' slug=product.slug %}" tabindex="-1" aria-hidden="true">
+        {% if product.discount_percent > 0 %}
+        <span class="cp-badge" data-num>{{ product.discount_percent }}٪ تخفیف</span>
+        {% endif %}
+
+        {% with imgs=product.product_images.all %}
+          {% for img in imgs %}
+            {% if img.is_main %}
+            <img src="{{ img.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async">
+            {% endif %}
+          {% endfor %}
+        {% endwith %}
+      </a>
+
+      <div class="cp-info">
+        <span class="cp-cat-label">{{ product.category.name }}</span>
+
+        <h3 class="cp-name">
+          <a href="{% url 'shop:product-detail' slug=product.slug %}">{{ product.name }}</a>
+        </h3>
+
+        <div class="cp-rating" title="امتیاز {{ product.avg_rate|default:0|floatformat:1 }} از ۵">
+          <span class="cp-stars" aria-hidden="true">
+            <span class="cp-stars-bg">★★★★★</span>
+            <span class="cp-stars-fill" style="width: {% widthratio product.avg_rate|default:0 5 100 %}%">★★★★★</span>
+          </span>
+          <span class="cp-rate-num" data-num>({{ product.avg_rate|default:0|floatformat:1 }})</span>
         </div>
+
+        <div class="cp-swatches">
+          {% for color in product.get_colors %}
+          <span class="cp-swatch" style="--c: {{ color.code }}" title="{{ color.name }}" role="img" aria-label="{{ color.name }}"></span>
+          {% endfor %}
+        </div>
+
+        <div class="cp-price-row">
+          {% if product.discount_percent > 0 %}
+            <del class="cp-old" data-price="{{ product.price }}">{{ product.price }}</del>
+            <span class="cp-now" data-price="{{ product.get_price }}">{{ product.get_price }}</span>
+          {% else %}
+            <span class="cp-now" data-price="{{ product.price }}">{{ product.price }}</span>
+          {% endif %}
+          <span class="cp-unit">تومان</span>
+        </div>
+      </div>
+
     </article>
     {% endfor %}
-</div>
-<!-- /RELATED -->
+  </div>
+  {% else %}
+  <div class="cp-empty">
+    <p>محصول مشابهی پیدا نشد.</p>
+  </div>
+  {% endif %}
+</section>
