@@ -35,3 +35,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
         document.querySelector(`[data-panel="${btn.dataset.tab}"]`).classList.add("active");
     });
 });
+
+function closePopup() {
+    document.getElementById('popup-overlay').style.display = 'none';
+}
