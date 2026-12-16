@@ -25,7 +25,7 @@
         <span class="logo-text">لباستو</span>
       </a>
 
-      <nav class="main-nav">
+      <nav class="main-nav" id="main-nav">
         <a class="nav-link {% if request.resolver_match.view_name == 'website:index' %} active-link {% endif %}"
           href="{% url 'website:index' %}">خانه</a>
         <a class="nav-link {% if request.resolver_match.view_name == 'shop:products' %} active-link {% endif %}"
