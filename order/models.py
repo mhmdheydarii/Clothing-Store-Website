@@ -29,6 +29,7 @@ class OrderModel(models.Model):
     class OrderStatusTypeModel(models.TextChoices):
         PENDING = "pending", "در انتظار"
         PAID = "paid", "پرداخت شده"
+        READY_TO_SHIP = "ready_to_ship", "آماده ارسال"
         CANCELED = "canceled", "لغو شده"
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="orders")
