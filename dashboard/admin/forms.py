@@ -1,3 +1,4 @@
+import json
 import re
 from zoneinfo import ZoneInfo
 
@@ -9,6 +10,8 @@ from django.utils.text import slugify
 
 from accounts.models import Profile, User, UserType
 from accounts.validators import validate_iranian_cellphone_number
+from blog.blocks import normalize_blocks
+from blog.models import BlogCategoryModel, BlogModel
 from order.models import CouponModel, OrderModel
 from shop.models import (
     ProductModel,
@@ -442,6 +445,222 @@ class CouponAdminForm(forms.ModelForm):
         if value <= timezone.now():
             raise forms.ValidationError("تاریخ انقضا باید بعد از زمان فعلی باشد.")
         return value
+
+
+# ---------------------------------------------------------------------------
+# Blog posts
+# ---------------------------------------------------------------------------
+
+def split_category_names(value):
+    """Split a comma/newline separated list of category names."""
+    names = []
+    for part in re.split(r"[,،\n]", value or ""):
+        name = part.strip()[:60]
+        if name and name not in names:
+            names.append(name)
+    return names[:10]
+
+
+class BlogAdminForm(forms.ModelForm):
+    slug = forms.SlugField(
+        label="نامک (slug)",
+        required=False,
+        allow_unicode=True,
+        widget=forms.TextInput(attrs={"id": "id_slug", "placeholder": "در صورت خالی بودن از عنوان ساخته می‌شود"}),
+    )
+    categories = forms.ModelMultipleChoiceField(
+        label="دسته‌بندی‌ها",
+        queryset=BlogCategoryModel.objects.all(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "bpe-cat-check"}),
+    )
+    new_categories = forms.CharField(
+        label="دسته‌بندی جدید",
+        required=False,
+        widget=forms.TextInput(attrs={
+            "id": "id_new_categories",
+            "placeholder": "مثلاً راهنمای خرید، ترندها",
+            "autocomplete": "off",
+        }),
+    )
+    tags = forms.CharField(
+        label="برچسب‌ها",
+        required=False,
+        widget=forms.TextInput(attrs={"id": "id_tags", "placeholder": "مثلاً پیراهن، استایل مردانه، تابستان"}),
+    )
+    published_at = forms.CharField(
+        label="زمان انتشار (شمسی)",
+        required=False,
+        widget=forms.TextInput(attrs={
+            "id": "id_published_at",
+            "placeholder": "مثلاً ۱۴۰۵/۰۹/۲۵ ۱۴:۳۰",
+            "autocomplete": "off",
+            "dir": "ltr",
+        }),
+    )
+    seo_title = forms.CharField(
+        label="عنوان سئو",
+        required=False,
+        max_length=70,
+        widget=forms.TextInput(attrs={"id": "id_seo_title", "placeholder": "عنوانی که در نتایج گوگل دیده می‌شود"}),
+    )
+    seo_description = forms.CharField(
+        label="توضیح متا",
+        required=False,
+        max_length=160,
+        widget=forms.Textarea(attrs={"id": "id_seo_description", "rows": 3, "placeholder": "توضیح کوتاه برای نتایج جست‌وجو"}),
+    )
+    focus_keyword = forms.CharField(
+        label="کلمه کلیدی اصلی",
+        required=False,
+        max_length=100,
+        widget=forms.TextInput(attrs={"id": "id_focus_keyword", "placeholder": "مثلاً انتخاب سایز پیراهن"}),
+    )
+
+    class Meta:
+        model = BlogModel
+        fields = [
+            "title",
+            "slug",
+            "tag",
+            "categories",
+            "new_categories",
+            "tags",
+            "brief_description",
+            "description",
+            "image",
+            "status",
+            "published_at",
+            "seo_title",
+            "seo_description",
+            "focus_keyword",
+        ]
+        widgets = {
+            "title": forms.TextInput(attrs={"id": "id_title", "placeholder": "عنوان جذاب مطلب را بنویسید…"}),
+            "tag": forms.TextInput(attrs={"id": "id_tag", "placeholder": "مثلاً راهنمای خرید"}),
+            "brief_description": forms.Textarea(attrs={
+                "id": "id_brief_description",
+                "rows": 2,
+                "placeholder": "یک یا دو جمله که در کارت مطلب و بالای مقاله دیده می‌شود…",
+            }),
+            "description": forms.Textarea(attrs={"id": "id_description", "rows": 4, "hidden": True}),
+            "image": forms.FileInput(attrs={"id": "id_image", "accept": "image/*"}),
+            "status": forms.Select(attrs={"id": "id_status"}),
+        }
+        labels = {
+            "title": "عنوان مطلب",
+            "tag": "برچسب اصلی",
+            "brief_description": "توضیح کوتاه",
+            "status": "وضعیت انتشار",
+            "image": "تصویر شاخص",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["categories"].queryset = BlogCategoryModel.objects.all()
+        self.fields["categories"].label_from_instance = lambda obj: obj.name
+        if self.instance.pk and self.instance.published_at:
+            self.initial["published_at"] = format_jalali_datetime(self.instance.published_at)
+        self.fields["tags"].initial = self.instance.tags if self.instance.pk else ""
+        if not self.instance.pk:
+            # A new post is published by the main button; «ذخیره پیش‌نویس» handles drafts.
+            self.initial.setdefault("status", BlogModel.BlogStatusType.PUBLISHED)
+
+    def clean_title(self):
+        title = (self.cleaned_data.get("title") or "").strip()
+        if not title:
+            raise forms.ValidationError("عنوان مطلب را وارد کنید.")
+        return title
+
+    def clean_tag(self):
+        tag = (self.cleaned_data.get("tag") or "").strip()
+        if not tag:
+            raise forms.ValidationError("برچسب اصلی مطلب را وارد کنید.")
+        return tag
+
+    def clean_slug(self):
+        slug = self.cleaned_data.get("slug")
+        if not slug:
+            slug = slugify(self.cleaned_data.get("title", ""), allow_unicode=True)
+        if not slug:
+            raise forms.ValidationError("نامک مطلب را وارد کنید.")
+        qs = BlogModel.objects.filter(slug=slug)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise forms.ValidationError("این نامک قبلاً برای مطلب دیگری ثبت شده است.")
+        return slug
+
+    def clean_description(self):
+        blocks = normalize_blocks(self.cleaned_data.get("description", ""))
+        if not blocks:
+            raise forms.ValidationError("متن مطلب را در ویرایشگر وارد کنید.")
+        return json.dumps(blocks, ensure_ascii=False)
+
+    def clean_new_categories(self):
+        return split_category_names(self.cleaned_data.get("new_categories", ""))
+
+    def clean_published_at(self):
+        raw = (self.cleaned_data.get("published_at") or "").strip()
+        if not raw:
+            return None
+        raw = raw.translate(DIGIT_TRANSLATION)
+        match = JALALI_DATETIME_RE.match(raw)
+        if not match:
+            raise forms.ValidationError("تاریخ را به شمسی وارد کنید؛ مثلاً ۱۴۰۵/۰۹/۲۵ ۱۴:۳۰")
+        year, month, day, hour, minute, second = match.groups()
+        try:
+            jalali = jdatetime.datetime(
+                int(year), int(month), int(day),
+                int(hour) if hour else 0,
+                int(minute) if minute else 0,
+                int(second) if second else 0,
+            )
+        except ValueError:
+            raise forms.ValidationError("تاریخ شمسی وارد شده معتبر نیست.")
+        return jalali.togregorian().replace(tzinfo=TEHRAN_TZ)
+
+    def clean_tags(self):
+        raw = (self.cleaned_data.get("tags") or "").strip()
+        names = []
+        for part in re.split(r"[,،]", raw):
+            name = part.strip()[:50]
+            if name and name not in names:
+                names.append(name)
+        return "، ".join(names[:20])
+
+    def clean_seo_title(self):
+        return (self.cleaned_data.get("seo_title") or "").strip()
+
+    def clean_seo_description(self):
+        return (self.cleaned_data.get("seo_description") or "").strip()
+
+    def clean_focus_keyword(self):
+        return (self.cleaned_data.get("focus_keyword") or "").strip()
+
+    def save(self, commit=True):
+        new_names = self.cleaned_data.get("new_categories") or []
+        instance = super().save(commit=commit)
+
+        def add_new_categories():
+            created = []
+            for name in new_names:
+                category, _ = BlogCategoryModel.objects.get_or_create(name=name)
+                created.append(category)
+            if created:
+                instance.categories.add(*created)
+
+        if commit:
+            add_new_categories()
+        else:
+            old_save_m2m = self.save_m2m
+
+            def save_m2m():
+                old_save_m2m()
+                add_new_categories()
+
+            self.save_m2m = save_m2m
+        return instance
 
 
 # ---------------------------------------------------------------------------

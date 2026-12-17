@@ -1,19 +1,29 @@
+import json
 import re
+import uuid
+from io import BytesIO
 
+from PIL import Image
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.db.models import Q, Sum, Count, F, DecimalField, ExpressionWrapper, Prefetch
 from django.db.models.deletion import ProtectedError
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.text import slugify
 from django.views import View
 from django.views.generic import ListView, UpdateView
 
 from accounts.models import User, UserType
+from blog.blocks import editor_blocks, normalize_blocks
+from blog.models import BlogCategoryModel, BlogModel
 from dashboard.permissions import AdminRequiredMixin, UserAdminPermission
 from order.models import CouponModel, OrderModel, OrderItemModel
 from review.models import ReviewModel
@@ -25,11 +35,13 @@ from .forms import (
     VariantFormSet,
     CategoryForm,
     CouponAdminForm,
+    BlogAdminForm,
     format_jalali_datetime,
     AdminUserForm,
     OrderStatusForm,
     AdminProfileForm,
     is_super_admin,
+    split_category_names,
 )
 
 
@@ -359,6 +371,307 @@ class CategoryDeleteView(AdminRequiredMixin, View):
                 f"دسته‌بندی «{name}» محصول دارد و قابل حذف نیست. اول محصول‌های آن را جابه‌جا یا حذف کنید.",
             )
         return redirect("dashboard:admin:categories")
+
+
+# ---------------------------------------------------------------------------
+# Blog posts
+# ---------------------------------------------------------------------------
+
+class BlogListView(AdminRequiredMixin, ListView):
+    template_name = "dashboard/admin/blog-list.html"
+    context_object_name = "posts"
+    paginate_by = 10
+
+    def get_queryset(self):
+        qs = BlogModel.objects.all().order_by("-created_date")
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            qs = qs.filter(
+                Q(title__icontains=q) | Q(tag__icontains=q) | Q(brief_description__icontains=q)
+            )
+        status = self.request.GET.get("status", "")
+        if status in dict(BlogModel.BlogStatusType.choices):
+            qs = qs.filter(status=status)
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["q"] = self.request.GET.get("q", "").strip()
+        context["status"] = self.request.GET.get("status", "")
+        context["statuses"] = BlogModel.BlogStatusType.choices
+        context["query_string"] = _paginate_query_string(self.request)
+        return context
+
+
+ALLOWED_IMAGE_FORMATS = {"JPEG": "jpg", "PNG": "png", "GIF": "gif", "WEBP": "webp"}
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+MAX_IMAGE_PIXELS = 40_000_000
+
+
+def _read_valid_image(uploaded):
+    """Validate an uploaded image. Return (extension, bytes) or (None, error)."""
+    if not uploaded:
+        return None, "فایلی انتخاب نشده است."
+    if uploaded.size > MAX_IMAGE_BYTES:
+        return None, "حجم تصویر نباید بیشتر از ۸ مگابایت باشد."
+    data = uploaded.read()
+    if not data:
+        return None, "فایل تصویر خالی است."
+    try:
+        image = Image.open(BytesIO(data))
+        width, height = image.size
+        if width * height > MAX_IMAGE_PIXELS:
+            return None, "ابعاد تصویر بیش از حد بزرگ است."
+        image.verify()
+        fmt = image.format
+    except Exception:
+        return None, "فایل انتخاب‌شده یک تصویر معتبر نیست."
+    ext = ALLOWED_IMAGE_FORMATS.get(fmt or "")
+    if not ext:
+        return None, "فقط تصویر JPG، PNG، GIF و WebP پذیرفته می‌شود."
+    return ext, data
+
+
+def _public_storage_url(name):
+    url = default_storage.url(name)
+    if url.startswith(("http://", "https://", "/")):
+        return url
+    return "/" + url.lstrip("/")
+
+
+def _media_url(filefield):
+    """Absolute-path URL for a model image field (safe for admin sub-pages)."""
+    if not filefield:
+        return ""
+    try:
+        url = filefield.url
+    except ValueError:
+        return ""
+    if url.startswith(("http://", "https://", "/")):
+        return url
+    return "/" + url.lstrip("/")
+
+
+def _unique_post_slug(base, post_pk=None):
+    base = slugify(base or "", allow_unicode=True)[:230] or "post"
+    candidate = base
+    index = 2
+    qs = BlogModel.objects.all()
+    if post_pk:
+        qs = qs.exclude(pk=post_pk)
+    while qs.filter(slug=candidate).exists():
+        candidate = f"{base}-{index}"
+        index += 1
+    return candidate
+
+
+def _payload_from_post(request):
+    return {
+        "title": request.POST.get("title", ""),
+        "slug": request.POST.get("slug", ""),
+        "tag": request.POST.get("tag", ""),
+        "brief_description": request.POST.get("brief_description", ""),
+        "tags": request.POST.get("tags", ""),
+        "description": request.POST.get("description", "[]"),
+        "categories": request.POST.getlist("categories"),
+        "new_categories": request.POST.get("new_categories", ""),
+        "seo_title": request.POST.get("seo_title", ""),
+        "seo_description": request.POST.get("seo_description", ""),
+        "focus_keyword": request.POST.get("focus_keyword", ""),
+    }
+
+
+def _save_draft(payload, post=None, files=None):
+    """Create or update a draft from editor/autosave data.
+
+    Published fields (status, publish time) stay unchanged for existing posts.
+    New posts start as drafts and do not need a cover image yet.
+    """
+    if not isinstance(payload, dict):
+        payload = {}
+    created = post is None
+    if created:
+        post = BlogModel(status=BlogModel.BlogStatusType.DRAFT, title="مطلب بدون عنوان", tag="", brief_description="")
+
+    def value(key, max_len):
+        raw = payload.get(key, "")
+        return (str(raw) if raw is not None else "").strip()[:max_len]
+
+    old_image = "" if created else (post.image.name if post.image else "")
+    title = value("title", 255)
+    if title:
+        post.title = title
+    post.tag = value("tag", 255)
+    post.brief_description = value("brief_description", 500)
+    post.tags = value("tags", 500)
+    post.seo_title = value("seo_title", 200)
+    post.seo_description = value("seo_description", 300)
+    post.focus_keyword = value("focus_keyword", 100)
+    post.description = json.dumps(normalize_blocks(payload.get("description", [])), ensure_ascii=False)
+
+    raw_slug = value("slug", 255)
+    base = raw_slug or ("" if created else post.slug) or post.title
+    post.slug = _unique_post_slug(base, None if created else post.pk)
+
+    new_image = _read_valid_image(files.get("image")) if files and files.get("image") else (None, "")
+    if new_image[0]:
+        ext, data = new_image
+        post.image.save(f"cover-{uuid.uuid4().hex[:12]}.{ext}", ContentFile(data), save=False)
+
+    post.save()
+
+    if old_image and post.image and post.image.name != old_image:
+        if not BlogModel.objects.filter(image=old_image).exists():
+            default_storage.delete(old_image)
+
+    category_ids = payload.get("categories") or []
+    categories = []
+    if isinstance(category_ids, list):
+        ids = [int(item) for item in category_ids if str(item).isdigit()]
+        if ids:
+            categories = list(BlogCategoryModel.objects.filter(pk__in=ids))
+    post.categories.set(categories)
+
+    new_categories = payload.get("new_categories") or ""
+    if not isinstance(new_categories, str):
+        new_categories = ""
+    for name in split_category_names(new_categories):
+        category, _ = BlogCategoryModel.objects.get_or_create(name=name)
+        post.categories.add(category)
+    return post
+
+
+def _editor_context(form, post, is_edit):
+    raw = form.data.get("description", "") if form.is_bound else (post.description if post.pk else "")
+    blocks = editor_blocks(raw) if raw else []
+    return {
+        "form": form,
+        "post": post,
+        "is_edit": is_edit,
+        "editor_blocks": blocks,
+        "cover_url": _media_url(post.image) if post.pk and post.image else "",
+        "last_saved": format_jalali_datetime(post.updated_date) if post.pk else "",
+        "block_tones": [
+            ("info", "اطلاع‌رسانی"), ("tip", "نکته"), ("success", "موفقیت"),
+            ("warning", "هشدار"), ("danger", "خطا"),
+        ],
+    }
+
+
+class BlogFormMixin(AdminRequiredMixin):
+    template_name = "dashboard/admin/blog-form.html"
+
+    def get_context(self, request, form, post, is_edit):
+        return _editor_context(form, post, is_edit)
+
+
+class BlogCreateView(BlogFormMixin, View):
+    def get(self, request):
+        form = BlogAdminForm()
+        return render(request, self.template_name, self.get_context(request, form, BlogModel(), False))
+
+    def post(self, request):
+        if "save_draft" in request.POST:
+            post = _save_draft(_payload_from_post(request), files=request.FILES)
+            messages.success(request, f"پیش‌نویس «{post.title}» ذخیره شد. هر وقت آماده بودید آن را منتشر کنید.")
+            return redirect("dashboard:admin:blog-edit", pk=post.pk)
+        form = BlogAdminForm(request.POST, request.FILES)
+        if form.is_valid():
+            post = form.save()
+            messages.success(request, f"مطلب «{post.title}» با موفقیت ساخته شد.")
+            return redirect("dashboard:admin:blogs")
+        messages.error(request, "مشکلی در ثبت مطلب به وجود آمد. خطاها را بررسی کنید.")
+        return render(request, self.template_name, self.get_context(request, form, BlogModel(), False))
+
+
+class BlogUpdateView(BlogFormMixin, View):
+    def get(self, request, pk):
+        post = get_object_or_404(BlogModel, pk=pk)
+        form = BlogAdminForm(instance=post)
+        return render(request, self.template_name, self.get_context(request, form, post, True))
+
+    def post(self, request, pk):
+        post = get_object_or_404(BlogModel, pk=pk)
+        if "save_draft" in request.POST:
+            post = _save_draft(_payload_from_post(request), post=post, files=request.FILES)
+            messages.success(request, f"پیش‌نویس «{post.title}» ذخیره شد.")
+            return redirect("dashboard:admin:blog-edit", pk=post.pk)
+        old_image = post.image.name if post.image else ""
+        form = BlogAdminForm(request.POST, request.FILES, instance=post)
+        if form.is_valid():
+            post = form.save()
+            new_image = post.image.name if post.image else ""
+            if old_image and old_image != new_image and post.image:
+                # The old cover file is no longer used by this post.
+                if not BlogModel.objects.filter(image=old_image).exists():
+                    default_storage.delete(old_image)
+            messages.success(request, f"مطلب «{post.title}» بروزرسانی شد.")
+            return redirect("dashboard:admin:blogs")
+        messages.error(request, "مشکلی در بروزرسانی مطلب به وجود آمد. خطاها را بررسی کنید.")
+        return render(request, self.template_name, self.get_context(request, form, post, True))
+
+
+class BlogAutosaveView(AdminRequiredMixin, View):
+    """JSON endpoint for autosave. Creates a draft on the first save."""
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        try:
+            payload = json.loads(request.body.decode("utf-8") or "{}")
+        except (ValueError, UnicodeDecodeError):
+            return JsonResponse({"ok": False, "error": "داده ارسال‌شده نامعتبر است."}, status=400)
+        if not isinstance(payload, dict):
+            return JsonResponse({"ok": False, "error": "داده ارسال‌شده نامعتبر است."}, status=400)
+
+        post = None
+        post_id = payload.get("post_id")
+        if post_id:
+            try:
+                post = BlogModel.objects.get(pk=int(post_id))
+            except (BlogModel.DoesNotExist, TypeError, ValueError):
+                return JsonResponse({"ok": False, "error": "مطلب پیدا نشد."}, status=404)
+
+        post = _save_draft(payload, post=post)
+        return JsonResponse({
+            "ok": True,
+            "id": post.pk,
+            "edit_url": reverse("dashboard:admin:blog-edit", kwargs={"pk": post.pk}),
+            "title": post.title,
+            "saved_at": format_jalali_datetime(timezone.now(), "%H:%M"),
+            "is_draft": post.status == BlogModel.BlogStatusType.DRAFT,
+        })
+
+
+class BlogImageUploadView(AdminRequiredMixin, View):
+    """Upload an image from the block editor and return its URL."""
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        ext, data = _read_valid_image(request.FILES.get("image"))
+        if not ext:
+            return JsonResponse({"ok": False, "error": data}, status=400)
+        name = f"blog/content/{timezone.now():%Y/%m}/{uuid.uuid4().hex[:16]}.{ext}"
+        saved = default_storage.save(name, ContentFile(data))
+        return JsonResponse({"ok": True, "url": _public_storage_url(saved)})
+
+
+class BlogDeleteView(AdminRequiredMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        post = get_object_or_404(BlogModel, pk=pk)
+        title = post.title
+        image_name = post.image.name if post.image else ""
+        post.delete()
+        if image_name:
+            from django.core.files.storage import default_storage
+
+            if not BlogModel.objects.filter(image=image_name).exists():
+                default_storage.delete(image_name)
+        messages.success(request, f"مطلب «{title}» حذف شد.")
+        return redirect("dashboard:admin:blogs")
 
 
 # ---------------------------------------------------------------------------
