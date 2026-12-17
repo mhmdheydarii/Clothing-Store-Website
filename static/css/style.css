@@ -3205,6 +3205,7 @@ a.adm-stat-card:hover {
   color: #555;
 }
 .adm-badge.ok { background: #e6f7ec; color: #1e9e50; }
+.adm-badge.info { background: #e0f2fe;color: #002472; }
 .adm-badge.warn { background: #fff3e0; color: #b45309; }
 .adm-badge.danger { background: #fdecec; color: #d64545; }
 .adm-badge.blue { background: #eaf1ff; color: #2f6fed; }
@@ -3770,6 +3771,7 @@ a.adm-stat-card:hover {
 }
 .odx-badge svg { flex-shrink: 0; }
 .odx-badge.paid { background: #e3f7ea; color: #1b8a4b; }
+.odx-badge.info { background: #e0f2fe;color: #002472; }
 .odx-badge.pending { background: #fff3df; color: #b06a08; }
 .odx-badge.canceled { background: #fdeaea; color: #c0392b; }
 

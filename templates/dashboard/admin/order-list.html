@@ -58,6 +58,8 @@
               <td data-label="وضعیت">
                 {% if order.status == 'paid' %}
                   <span class="adm-badge ok">پرداخت شده</span>
+                {% elif order.status == 'ready_to_ship' %}
+                  <span class="adm-badge info">آماده ارسال</span>
                 {% elif order.status == 'canceled' %}
                   <span class="adm-badge danger">لغو شده</span>
                 {% else %}
