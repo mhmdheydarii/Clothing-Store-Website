@@ -48,11 +48,11 @@
           <tbody>
             {% for review in reviews %}
             <tr>
-              <td class="adm-clip">{{ review.user.email }}</td>
-              <td>{{ review.product.name }}</td>
-              <td>{{ review.rate }} / ۵</td>
-              <td class="adm-review-text">{{ review.description }}</td>
-              <td>
+              <td class="adm-clip" data-label="کاربر">{{ review.user.email }}</td>
+              <td data-label="محصول">{{ review.product.name }}</td>
+              <td data-label="امتیاز">{{ review.rate }} / ۵</td>
+              <td class="adm-review-text" data-label="متن دیدگاه">{{ review.description }}</td>
+              <td data-label="وضعیت">
                 {% if review.status == 'accepted' %}
                   <span class="adm-badge ok">تایید شده</span>
                 {% elif review.status == 'rejected' %}
@@ -61,7 +61,7 @@
                   <span class="adm-badge warn">{{ review.get_status_display }}</span>
                 {% endif %}
               </td>
-              <td>
+              <td class="adm-td-actions" data-label="عملیات">
                 <div class="adm-actions">
                   {% if review.status != 'accepted' %}
                   <form method="post" action="{% url 'dashboard:admin:review-moderate' review.pk 'approve' %}" class="inline-form">

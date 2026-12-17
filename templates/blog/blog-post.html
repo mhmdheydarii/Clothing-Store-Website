@@ -1,6 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load blog_tags %}
+
+{% block title %}{{ object.seo_title|default:object.title }} | مجله لباستو{% endblock %}
+{% block meta_description %}{{ object.seo_description|default:object.brief_description }}{% endblock %}
+
 {% block content %}
 <!-- ARTICLE -->
 <section class="article">
@@ -9,26 +13,46 @@
     <div class="breadcrumb" style="text-align:center; margin-bottom:20px;">
       <a href="{% url 'website:index' %}">خانه</a> /
       <a href="{% url 'blog:post-list' %}">وبلاگ</a> /
-     {{ object.title }}
+      {{ object.title }}
     </div>
 
     <!-- HEAD -->
     <div class="article-head">
-      <span class="blog-tag">{{object.tag}}  · {{object.created_date|date:'M d / h:m'}}</span>
+      <span class="blog-tag">
+        {{ object.tag }}
+        {% if object.published_at %}· {{ object.published_at|date:'Y/m/d' }}{% else %}· {{ object.created_date|date:'Y/m/d' }}{% endif %}
+      </span>
 
-      <h1>{{object.brief_description}}</h1>
+      <h1>{{ object.title }}</h1>
+      {% if object.brief_description %}<p class="article-lead">{{ object.brief_description }}</p>{% endif %}
+
+      {% if object.categories.all %}
+        <div class="article-taxonomy">
+          {% for category in object.categories.all %}
+            <span class="article-chip">{{ category.name }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
     </div>
 
     <!-- COVER IMAGE -->
-    <div class="article-cover">
-      <img src="{{object.image.url}}"
-           alt="{{object.title}}">
+    {% if object.image %}
+      <div class="article-cover">
+        <img src="{{ object.image.url }}" alt="{{ object.title }}">
+      </div>
+    {% endif %}
+
+    <!-- BODY (block editor content) -->
+    <div class="article-body bp-article-body">
+      {% render_blog_content object %}
     </div>
 
-    <!-- BODY -->
-    <div class="article-body">
-      <p>{{object.description}}</p>
-    </div>
+    {% if object.tags %}
+      <div class="article-tags">
+        <span>برچسب‌ها:</span>
+        <p>{{ object.tags }}</p>
+      </div>
+    {% endif %}
 
     {% show_similar_posts object %}
 

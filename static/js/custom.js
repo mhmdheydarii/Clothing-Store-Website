@@ -1,9 +1,43 @@
+
 function formatPriceInToman(element) {
-    let rawPrice = parseFloat(element.innerText);
-    let formatter = new Intl.NumberFormat('fa-IR');
-    let formattedPrice = formatter.format(rawPrice);
-    element.innerText = `${formattedPrice} تومان`;
+    if (!element) return;
+
+    const normalizeDigits = (value) =>
+        String(value).replace(/[۰-۹٠-٩]/g, (digit) => {
+            const code = digit.charCodeAt(0);
+
+            return String(
+                code >= 0x06F0 && code <= 0x06F9
+                    ? code - 0x06F0
+                    : code - 0x0660
+            );
+        });
+
+    // اولویت با قیمت خام ذخیره‌شده در data-price است.
+    const rawValue =
+        element.dataset.price ??
+        element.dataset.rawPrice ??
+        element.textContent;
+
+    const normalized = normalizeDigits(rawValue);
+    const rawPrice = normalized.replace(/[^\d]/g, "");
+
+    // اگر قیمت معتبر نبود، محتوای عنصر را تغییر نده.
+    if (!rawPrice) return;
+
+    // نگهداری قیمت خام برای جلوگیری از فرمت چندباره
+    element.dataset.rawPrice = rawPrice;
+
+    const formatter = new Intl.NumberFormat("fa-IR");
+    element.textContent = `${formatter.format(Number(rawPrice))} تومان`;
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".formatted-price").forEach(element => {
+        formatPriceInToman(element);
+    });
+});
+
 
 document.addEventListener("DOMContentLoaded", function () {
     let priceElements = document.querySelectorAll('.formatted-price');

@@ -54,11 +54,11 @@
           <tbody>
             {% for coupon in coupons %}
             <tr>
-              <td><span class="adm-code">{{ coupon.code }}</span></td>
-              <td><span class="adm-badge purple">{{ coupon.discount_percent }}٪</span></td>
-              <td>{{ coupon.used_count }} از {{ coupon.max_limit_usage }} نفر</td>
-              <td class="adm-clip" dir="ltr">{{ coupon.expiry_jalali }}</td>
-              <td>
+              <td data-label="کد تخفیف"><span class="adm-code">{{ coupon.code }}</span></td>
+              <td data-label="درصد تخفیف"><span class="adm-badge purple">{{ coupon.discount_percent }}٪</span></td>
+              <td data-label="استفاده شده">{{ coupon.used_count }} از {{ coupon.max_limit_usage }} نفر</td>
+              <td class="adm-clip" dir="ltr" data-label="تاریخ انقضا">{{ coupon.expiry_jalali }}</td>
+              <td data-label="وضعیت">
                 {% if coupon.expiered_date <= now %}
                   <span class="adm-badge danger">منقضی شده</span>
                 {% elif coupon.used_count >= coupon.max_limit_usage %}
@@ -67,7 +67,7 @@
                   <span class="adm-badge ok">فعال</span>
                 {% endif %}
               </td>
-              <td>
+              <td class="adm-td-actions" data-label="عملیات">
                 <div class="adm-actions">
                   <a href="{% url 'dashboard:admin:coupon-edit' coupon.pk %}" class="adm-action-btn">ویرایش</a>
                   <form method="post" action="{% url 'dashboard:admin:coupon-delete' coupon.pk %}" class="inline-form"

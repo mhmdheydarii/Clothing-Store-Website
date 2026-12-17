@@ -61,7 +61,7 @@
           <tbody>
             {% for product in products %}
             <tr>
-              <td>
+              <td data-label="محصول">
                 <div class="adm-product-cell">
                   {% with img=product.product_images.all|first %}
                     {% if img %}
@@ -76,28 +76,28 @@
                   </div>
                 </div>
               </td>
-              <td>{{ product.category.name }}</td>
-              <td>
+              <td data-label="دسته‌بندی">{{ product.category.name }}</td>
+              <td data-label="قیمت">
                 <span class="formatted-price">{{ product.get_price }}</span>
                 {% if product.discount_percent %}
                   <span class="adm-badge warn">{{ product.discount_percent }}٪ تخفیف</span>
                 {% endif %}
               </td>
-              <td>
+              <td data-label="موجودی">
                 {% if product.stock %}
                   {{ product.stock }}
                 {% else %}
                   <span class="adm-badge danger">ناموجود</span>
                 {% endif %}
               </td>
-              <td>
+              <td data-label="وضعیت">
                 {% if product.status %}
                   <span class="adm-badge ok">فعال</span>
                 {% else %}
                   <span class="adm-badge">غیرفعال</span>
                 {% endif %}
               </td>
-              <td>
+              <td class="adm-td-actions" data-label="عملیات">
                 <div class="adm-actions">
                   <a href="{% url 'dashboard:admin:product-edit' product.pk %}" class="adm-action-btn">ویرایش</a>
 

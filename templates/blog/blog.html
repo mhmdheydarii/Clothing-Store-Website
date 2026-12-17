@@ -27,7 +27,7 @@
         <img src="{{object.image.url}}" alt="عنوان مقاله" loading="lazy">
 
         <div class="blog-card-body">
-          <span class="blog-tag">{{object.tag}}</span>
+          <span class="blog-tag">{{ object.tag }}{% for category in object.categories.all|slice:":1" %} · {{ category.name }}{% endfor %}</span>
 
           <h3>{{object.title}}</h3>
 

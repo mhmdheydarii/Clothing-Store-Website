@@ -20,6 +20,14 @@ urlpatterns = [
     path("category/<int:pk>/edit/", views.CategoryUpdateView.as_view(), name="category-edit"),
     path("category/<int:pk>/delete/", views.CategoryDeleteView.as_view(), name="category-delete"),
 
+    # Blog posts
+    path("blogs/", views.BlogListView.as_view(), name="blogs"),
+    path("blog/add/", views.BlogCreateView.as_view(), name="blog-add"),
+    path("blog/autosave/", views.BlogAutosaveView.as_view(), name="blog-autosave"),
+    path("blog/upload-image/", views.BlogImageUploadView.as_view(), name="blog-upload-image"),
+    path("blog/<int:pk>/edit/", views.BlogUpdateView.as_view(), name="blog-edit"),
+    path("blog/<int:pk>/delete/", views.BlogDeleteView.as_view(), name="blog-delete"),
+
     # Coupons
     path("coupons/", views.CouponListView.as_view(), name="coupons"),
     path("coupon/add/", views.CouponCreateView.as_view(), name="coupon-add"),

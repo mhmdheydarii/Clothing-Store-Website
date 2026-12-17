@@ -48,7 +48,7 @@
           <tbody>
             {% for u in users %}
             <tr>
-              <td>
+              <td data-label="کاربر">
                 <div class="adm-user-cell">
                   <span class="adm-user-avatar">{{ u.email|slice:":1"|upper }}</span>
                   <div class="adm-product-info">
@@ -57,14 +57,14 @@
                   </div>
                 </div>
               </td>
-              <td>{{ u.user_profile.phone_number|default:"—" }}</td>
-              <td>
+              <td data-label="شماره موبایل">{{ u.user_profile.phone_number|default:"—" }}</td>
+              <td data-label="نقش">
                 {% if u.type == 3 %}<span class="adm-badge purple">مدیر کل</span>
                 {% elif u.type == 2 %}<span class="adm-badge blue">مدیر</span>
                 {% else %}<span class="adm-badge">مشتری</span>{% endif %}
               </td>
-              <td>{{ u.orders_count }}</td>
-              <td>
+              <td data-label="سفارش‌ها">{{ u.orders_count }}</td>
+              <td data-label="وضعیت">
                 {% if u.is_active %}
                   <span class="adm-badge ok">فعال</span>
                 {% else %}
@@ -72,7 +72,7 @@
                 {% endif %}
                 {% if u.is_verified %}<span class="adm-badge blue">تایید شده</span>{% endif %}
               </td>
-              <td>
+              <td class="adm-td-actions" data-label="عملیات">
                 <div class="adm-actions">
                   <a href="{% url 'dashboard:admin:user-edit' u.pk %}" class="adm-action-btn">ویرایش</a>
                   {% if u.pk != request.user.pk and u.type != 3 %}

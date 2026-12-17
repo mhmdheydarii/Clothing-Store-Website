@@ -84,9 +84,15 @@
           </div>
 
           <div class="form-field">
-            <label class="dash-check-label">{{ product_form.status }} نمایش محصول در سایت (فعال)</label>
-            {% if product_form.status.errors %}<span class="field-error">{{ product_form.status.errors.0 }}</span>{% endif %}
-            <span class="dash-help">محصول غیرفعال در فروشگاه دیده نمی‌شود.</span>
+              <label for="id_status">وضعیت محصول</label>
+              <span class="ap-unit">
+                  {{ product_form.status }}
+                  <span>فعال</span>
+              </span>
+              {% if product_form.status.errors %}
+                  <span class="field-error">{{ product_form.status.errors.0 }}</span>
+              {% endif %}
+              <span class="dash-help">محصول غیرفعال در فروشگاه دیده نمی‌شود.</span>
           </div>
 
           <div class="ap-price-preview">

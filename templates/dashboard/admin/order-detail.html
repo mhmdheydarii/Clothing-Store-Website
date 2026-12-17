@@ -83,7 +83,7 @@
           <tbody>
             {% for item in items %}
             <tr>
-              <td>
+              <td data-label="تصویر">
                 {% if item.main_image %}
                   <img src="{{ item.main_image }}" alt="{{ item.product_variant.product.name }}" class="odx-thumb">
                 {% else %}
@@ -92,7 +92,7 @@
                   </span>
                 {% endif %}
               </td>
-              <td>
+              <td data-label="نام محصول">
                 <div class="odx-prod">
                   {% if item.product_variant %}
                     <strong>{{ item.product_variant.product.name }}</strong>
@@ -103,7 +103,7 @@
                   {% endif %}
                 </div>
               </td>
-              <td>
+              <td data-label="رنگ">
                 {% if item.product_variant %}
                   <span class="odx-color">
                     <span class="odx-dot"{% if item.color_code %} style="background: {{ item.color_code }}"{% endif %}></span>
@@ -113,10 +113,10 @@
                   —
                 {% endif %}
               </td>
-              <td>{% if item.product_variant %}{{ item.product_variant.size.name }}{% else %}—{% endif %}</td>
-              <td>{{ item.quantity }}</td>
-              <td class="odx-unit"><span class="formatted-price">{{ item.price }}</span></td>
-              <td><strong class="formatted-price odx-line-total">{{ item.line_total }}</strong></td>
+              <td data-label="سایز">{% if item.product_variant %}{{ item.product_variant.size.name }}{% else %}—{% endif %}</td>
+              <td data-label="تعداد">{{ item.quantity }}</td>
+              <td class="odx-unit" data-label="قیمت واحد"><span class="formatted-price">{{ item.price }}</span></td>
+              <td data-label="قیمت کل"><strong class="formatted-price odx-line-total">{{ item.line_total }}</strong></td>
             </tr>
             {% empty %}
             <tr><td colspan="7" class="adm-empty-cell">این سفارش هیچ محصولی ندارد.</td></tr>

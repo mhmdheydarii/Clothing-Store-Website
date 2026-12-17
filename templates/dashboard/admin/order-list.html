@@ -50,12 +50,12 @@
           <tbody>
             {% for order in orders %}
             <tr>
-              <td>#{{ order.pk }}</td>
-              <td class="adm-clip">{{ order.user.email }}</td>
-              <td>{{ order.fullname|default:"—" }}</td>
-              <td>{{ order.items_count }}</td>
-              <td class="formatted-price">{{ order.total_price }}</td>
-              <td>
+              <td data-label="شماره">#{{ order.pk }}</td>
+              <td class="adm-clip" data-label="کاربر">{{ order.user.email }}</td>
+              <td data-label="گیرنده">{{ order.fullname|default:"—" }}</td>
+              <td data-label="تعداد اقلام">{{ order.items_count }}</td>
+              <td class="formatted-price" data-label="مبلغ کل">{{ order.total_price }}</td>
+              <td data-label="وضعیت">
                 {% if order.status == 'paid' %}
                   <span class="adm-badge ok">پرداخت شده</span>
                 {% elif order.status == 'canceled' %}
@@ -64,8 +64,8 @@
                   <span class="adm-badge warn">در انتظار</span>
                 {% endif %}
               </td>
-              <td>{{ order.created_date|date:"Y/m/d - H:i" }}</td>
-              <td><a href="{% url 'dashboard:admin:order-detail' order.pk %}" class="adm-action-btn">جزئیات</a></td>
+              <td data-label="تاریخ">{{ order.created_date|date:"Y/m/d - H:i" }}</td>
+              <td class="adm-td-actions" data-label="عملیات"><a href="{% url 'dashboard:admin:order-detail' order.pk %}" class="adm-action-btn">جزئیات</a></td>
             </tr>
             {% empty %}
             <tr><td colspan="8" class="adm-empty-cell">سفارشی پیدا نشد.</td></tr>

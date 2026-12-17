@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main adm-page">
+    <div class="dash-header ap-header">
+      <div>
+        <span class="ap-eyebrow">مدیریت فروشگاه</span>
+        <h1>مطالب وبلاگ</h1>
+        <p>مطلب وبلاگ بنویسید، ویرایش کنید و آن را منتشر کنید.</p>
+      </div>
+      <a href="{% url 'dashboard:admin:blog-add' %}" class="btn-primary adm-head-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        افزودن مطلب
+      </a>
+    </div>
+
+    <form class="adm-toolbar" method="get" action="{% url 'dashboard:admin:blogs' %}">
+      <div class="adm-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="جست‌وجوی عنوان یا برچسب...">
+      </div>
+      <select name="status" class="adm-select">
+        <option value="">همه وضعیت‌ها</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn-primary">جست‌وجو</button>
+      {% if q or status %}<a href="{% url 'dashboard:admin:blogs' %}" class="btn-outline">پاک کردن</a>{% endif %}
+    </form>
+
+    <div class="dash-card adm-card-flush">
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>مطلب</th>
+              <th>برچسب</th>
+              <th>وضعیت</th>
+              <th>تاریخ ساخت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for post in posts %}
+            <tr>
+              <td data-label="مطلب">
+                <div class="adm-product-cell">
+                  {% if post.image %}
+                    <img class="adm-thumb" src="{{ post.image.url }}" alt="{{ post.title }}" loading="lazy">
+                  {% else %}
+                    <span class="adm-thumb adm-thumb-empty">ندارد</span>
+                  {% endif %}
+                  <div class="adm-product-info">
+                    <strong>{{ post.title }}</strong>
+                    <span>{{ post.brief_description }}</span>
+                  </div>
+                </div>
+              </td>
+              <td data-label="برچسب"><span class="adm-badge purple">{{ post.tag }}</span></td>
+              <td data-label="وضعیت">
+                {% if post.status == 'published' %}
+                  {% if post.is_scheduled %}
+                    <span class="adm-badge blue">زمان‌بندی شده</span>
+                  {% else %}
+                    <span class="adm-badge ok">منتشر شده</span>
+                  {% endif %}
+                {% elif post.status == 'draft' %}
+                  <span class="adm-badge purple">پیش‌نویس</span>
+                {% elif post.status == 'pending' %}
+                  <span class="adm-badge warn">در انتظار</span>
+                {% else %}
+                  <span class="adm-badge danger">رد شده</span>
+                {% endif %}
+              </td>
+              <td data-label="تاریخ ساخت">{{ post.created_date|date:"Y/m/d" }}</td>
+              <td class="adm-td-actions" data-label="عملیات">
+                <div class="adm-actions">
+                  <a href="{% url 'dashboard:admin:blog-edit' post.pk %}" class="adm-action-btn">ویرایش</a>
+                  {% if post.status == 'published' %}
+                    <a href="{% url 'blog:post-detail' slug=post.slug %}" class="adm-action-btn" target="_blank" rel="noopener">مشاهده</a>
+                  {% endif %}
+                  <form method="post" action="{% url 'dashboard:admin:blog-delete' post.pk %}" class="inline-form"
+                        data-confirm="مطلب «{{ post.title }}» حذف شود؟">
+                    {% csrf_token %}
+                    <button type="submit" class="adm-action-btn danger">حذف</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="adm-empty-cell">
+                {% if q or status %}مطلبی با این فیلتر پیدا نشد.{% else %}هنوز مطلبی در وبلاگ نیست.{% endif %}
+                <a href="{% url 'dashboard:admin:blog-add' %}" class="adm-link">افزودن مطلب جدید</a>.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% include 'dashboard/admin/includes/pagination.html' %}
+  </section>
+</div>
+{% endblock %}

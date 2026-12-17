@@ -1,0 +1,372 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dash-layout bpe-shell">
+
+  {% include 'dashboard/admin/dashboard-sidebar.html' %}
+
+  <section class="dash-main ap-page adm-page bpe-page">
+    <form id="blog-editor-form" class="bpe-form" method="post"
+          action="{% if is_edit %}{% url 'dashboard:admin:blog-edit' post.pk %}{% else %}{% url 'dashboard:admin:blog-add' %}{% endif %}"
+          enctype="multipart/form-data"
+          data-upload-url="{% url 'dashboard:admin:blog-upload-image' %}"
+          data-autosave-url="{% url 'dashboard:admin:blog-autosave' %}"
+          data-edit-url="{% url 'dashboard:admin:blog-edit' 0 %}"
+          data-post-id="{{ post.pk|default:'' }}"
+          data-last-saved="{{ last_saved }}"
+          novalidate>
+      {% csrf_token %}
+
+      <!-- Top bar -->
+      <div class="bpe-topbar">
+        <div class="bpe-topbar-start">
+          <a href="{% url 'dashboard:admin:blogs' %}" class="bpe-icon-btn bpe-back-btn" title="بازگشت به لیست مطالب" aria-label="بازگشت به لیست مطالب">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+          <div class="bpe-topbar-title">
+            <span class="bpe-eyebrow">استودیوی وبلاگ</span>
+            <h1>{% if is_edit %}ویرایش مطلب{% else %}مطلب جدید{% endif %}</h1>
+          </div>
+          <span class="bpe-save-state" id="bpe-save-state" role="status" aria-live="polite">
+            <span class="bpe-save-dot" aria-hidden="true"></span>
+            <span id="bpe-save-text">{% if last_saved %}آخرین ذخیره: {{ last_saved }}{% else %}آماده برای نوشتن{% endif %}</span>
+          </span>
+        </div>
+        <div class="bpe-topbar-actions">
+          <button type="button" class="bpe-btn bpe-btn-ghost" id="bpe-preview-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            پیش‌نمایش زنده
+          </button>
+          <button type="submit" name="save_draft" value="1" class="bpe-btn bpe-btn-soft" id="bpe-draft-btn" formnovalidate>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M7 3v6h8V3"/><path d="M7 21v-7h10v7"/></svg>
+            ذخیره پیش‌نویس
+          </button>
+          <button type="submit" class="bpe-btn bpe-btn-primary" id="bpe-publish-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            {% if is_edit %}ذخیره تغییرات{% else %}ثبت مطلب{% endif %}
+          </button>
+        </div>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="dash-alert error bpe-form-alert">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      <div class="dash-alert error bpe-form-alert" id="bpe-form-alert" {% if not form.errors %}hidden{% endif %}>
+        برخی فیلدها خطا دارند. پیام‌های کنار هر بخش را بررسی کنید.
+      </div>
+
+      <div class="bpe-layout">
+        <!-- Main column -->
+        <main class="bpe-main">
+
+          <div class="bpe-title-card">
+            <label for="{{ form.title.id_for_label }}" class="bpe-sr-only">عنوان مطلب</label>
+            {{ form.title }}
+            {% if form.title.errors %}<span class="field-error">{{ form.title.errors.0 }}</span>{% endif %}
+
+            <label for="{{ form.brief_description.id_for_label }}" class="bpe-sr-only">توضیح کوتاه</label>
+            {{ form.brief_description }}
+            {% if form.brief_description.errors %}<span class="field-error">{{ form.brief_description.errors.0 }}</span>{% endif %}
+            <span class="bpe-char-hint"><span id="bpe-brief-count">۰</span> / ۵۰۰ کاراکتر · توضیح کوتاه در کارت مطلب و بالای مقاله نمایش داده می‌شود.</span>
+          </div>
+
+          <div class="bpe-editor-card">
+            <!-- Formatting toolbar -->
+            <div class="bpe-toolbar" id="bpe-toolbar" role="toolbar" aria-label="ابزار قالب‌بندی متن">
+              <div class="bpe-tb-group" data-needs-rich>
+                <button type="button" class="bpe-tb-btn" data-cmd="bold" title="درشت (Ctrl+B)" aria-label="درشت"><b>B</b></button>
+                <button type="button" class="bpe-tb-btn" data-cmd="italic" title="کج (Ctrl+I)" aria-label="کج"><i>I</i></button>
+                <button type="button" class="bpe-tb-btn" data-cmd="underline" title="زیرخط‌دار (Ctrl+U)" aria-label="زیرخط‌دار"><u>U</u></button>
+                <button type="button" class="bpe-tb-btn" data-cmd="strikeThrough" title="خط‌خورده" aria-label="خط‌خورده"><s>S</s></button>
+                <button type="button" class="bpe-tb-btn bpe-tb-code" data-cmd="inlineCode" title="کد درون‌خطی" aria-label="کد درون‌خطی">&lt;/&gt;</button>
+              </div>
+              <span class="bpe-tb-sep" aria-hidden="true"></span>
+              <div class="bpe-tb-group" data-needs-block>
+                <button type="button" class="bpe-tb-btn" data-block="paragraph" title="متن معمولی">متن</button>
+                <button type="button" class="bpe-tb-btn" data-block="h2" title="تیتر اصلی">H2</button>
+                <button type="button" class="bpe-tb-btn" data-block="h3" title="تیتر فرعی">H3</button>
+                <button type="button" class="bpe-tb-btn" data-block="h4" title="تیتر کوچک">H4</button>
+                <button type="button" class="bpe-tb-btn" data-block="quote" title="نقل‌قول">نقل‌قول</button>
+                <button type="button" class="bpe-tb-btn" data-block="callout" title="کادر برجسته">کادر</button>
+              </div>
+              <span class="bpe-tb-sep" aria-hidden="true"></span>
+              <div class="bpe-tb-group" data-needs-rich>
+                <button type="button" class="bpe-tb-btn" data-cmd="insertUnorderedList" title="لیست نقطه‌ای" aria-label="لیست نقطه‌ای">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M9 7h11M9 12h11M9 17h11"/></svg>
+                </button>
+                <button type="button" class="bpe-tb-btn" data-cmd="insertOrderedList" title="لیست شماره‌دار" aria-label="لیست شماره‌دار">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 7h10M10 12h10M10 17h10"/><path d="M4 5h1v4M4 9h2M4 14h1.5a1 1 0 1 1 0 2H4l2 2"/></svg>
+                </button>
+              </div>
+              <span class="bpe-tb-sep" aria-hidden="true"></span>
+              <div class="bpe-tb-group" data-needs-rich>
+                <button type="button" class="bpe-tb-btn" data-cmd="link" title="افزودن لینک" aria-label="افزودن لینک">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.5-1.5"/></svg>
+                </button>
+                <div class="bpe-tb-pop">
+                  <button type="button" class="bpe-tb-btn bpe-tb-color" data-pop="text-color" title="رنگ متن"><span class="bpe-color-a">A</span><span class="bpe-caret">▾</span></button>
+                  <div class="bpe-palette" id="bpe-palette-text" hidden>
+                    <button type="button" data-color="#1f2937" style="--c:#1f2937" title="ذغالی"></button>
+                    <button type="button" data-color="#6b7280" style="--c:#6b7280" title="خاکستری"></button>
+                    <button type="button" data-color="#b91c1c" style="--c:#b91c1c" title="قرمز"></button>
+                    <button type="button" data-color="#c2410c" style="--c:#c2410c" title="نارنجی"></button>
+                    <button type="button" data-color="#b45309" style="--c:#b45309" title="کهربایی"></button>
+                    <button type="button" data-color="#15803d" style="--c:#15803d" title="سبز"></button>
+                    <button type="button" data-color="#0f766e" style="--c:#0f766e" title="سبزآبی"></button>
+                    <button type="button" data-color="#1d4ed8" style="--c:#1d4ed8" title="آبی"></button>
+                    <button type="button" data-color="#6d28d9" style="--c:#6d28d9" title="بنفش"></button>
+                    <button type="button" data-color="#be185d" style="--c:#be185d" title="صورتی"></button>
+                  </div>
+                </div>
+                <div class="bpe-tb-pop">
+                  <button type="button" class="bpe-tb-btn bpe-tb-highlight" data-pop="highlight" title="هایلایت متن"><span class="bpe-hl-demo">هایلایت</span><span class="bpe-caret">▾</span></button>
+                  <div class="bpe-palette" id="bpe-palette-highlight" hidden>
+                    <button type="button" data-color="#fef08a" style="--c:#fef08a" title="زرد"></button>
+                    <button type="button" data-color="#bbf7d0" style="--c:#bbf7d0" title="سبز روشن"></button>
+                    <button type="button" data-color="#bfdbfe" style="--c:#bfdbfe" title="آبی روشن"></button>
+                    <button type="button" data-color="#fbcfe8" style="--c:#fbcfe8" title="صورتی روشن"></button>
+                    <button type="button" data-color="#ddd6fe" style="--c:#ddd6fe" title="بنفش روشن"></button>
+                    <button type="button" data-color="#fed7aa" style="--c:#fed7aa" title="نارنجی روشن"></button>
+                    <button type="button" data-color="#e5e7eb" style="--c:#e5e7eb" title="خاکستری روشن"></button>
+                    <button type="button" data-color="transparent" style="--c:transparent" title="بدون هایلایت"></button>
+                  </div>
+                </div>
+                <button type="button" class="bpe-tb-btn" data-cmd="clear" title="پاک کردن قالب‌بندی" aria-label="پاک کردن قالب‌بندی">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16L16 7l-4-4L3 12z"/><path d="M11 20l8-8"/></svg>
+                </button>
+              </div>
+              <span class="bpe-tb-sep" aria-hidden="true"></span>
+              <div class="bpe-tb-group" data-needs-block>
+                <button type="button" class="bpe-tb-btn bpe-tb-icon" data-align="right" title="راست‌چین" aria-label="راست‌چین">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 11h10M4 16h16M4 21h7"/></svg>
+                </button>
+                <button type="button" class="bpe-tb-btn bpe-tb-icon" data-align="center" title="وسط‌چین" aria-label="وسط‌چین">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M7 11h10M4 16h16M8 21h8"/></svg>
+                </button>
+                <button type="button" class="bpe-tb-btn bpe-tb-icon" data-align="left" title="چپ‌چین" aria-label="چپ‌چین">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M10 11h10M4 16h16M13 21h7"/></svg>
+                </button>
+              </div>
+              <span class="bpe-tb-hint" id="bpe-tb-hint">برای قالب‌بندی، روی یک بلوک متنی کلیک کنید.</span>
+            </div>
+
+            <!-- Block canvas -->
+            <div class="bpe-canvas" id="bpe-canvas" aria-label="محتوای مطلب"></div>
+
+            <!-- Block library -->
+            <div class="bpe-addbar">
+              <div class="bpe-addbar-head">
+                <strong>افزودن بلوک</strong>
+                <span>بلوک موردنظر را انتخاب کنید. برای جابه‌جایی، بلوک را بکشید یا از فلش‌ها استفاده کنید.</span>
+              </div>
+              <div class="bpe-add-grid" id="bpe-add-grid">
+                <button type="button" class="bpe-add-btn" data-add="paragraph">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 11h16M4 16h12M4 21h8"/></svg>
+                  <span>متن</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="heading">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5v14M19 5v14M5 12h14"/></svg>
+                  <span>تیتر</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="image">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>
+                  <span>تصویر</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="gallery">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+                  <span>گالری</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="columns">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg>
+                  <span>چند ستونه</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="quote">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/></svg>
+                  <span>نقل‌قول</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="callout">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg>
+                  <span>کادر برجسته</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="table">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg>
+                  <span>جدول</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="button">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="5"/><path d="M9 12h6"/></svg>
+                  <span>دکمه</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="video">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>
+                  <span>ویدیو</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="code">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/></svg>
+                  <span>کد</span>
+                </button>
+                <button type="button" class="bpe-add-btn" data-add="separator">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h18"/><circle cx="8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></svg>
+                  <span>جداکننده</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {{ form.description }}
+          {% if form.description.errors %}<div class="field-error bpe-field-error">{{ form.description.errors.0 }}</div>{% endif %}
+        </main>
+
+        <!-- Sidebar -->
+        <aside class="bpe-side">
+
+          <!-- Publish -->
+          <div class="bpe-side-card">
+            <div class="bpe-side-head">
+              <span class="bpe-side-icon blue">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></svg>
+              </span>
+              <h2>انتشار و زمان‌بندی</h2>
+            </div>
+            <div class="form-field">
+              <label for="{{ form.status.id_for_label }}">وضعیت انتشار</label>
+              {{ form.status }}
+              {% if form.status.errors %}<span class="field-error">{{ form.status.errors.0 }}</span>{% endif %}
+              <span class="dash-help">فقط «منتشر شده» در سایت دیده می‌شود.</span>
+            </div>
+            <div class="form-field">
+              <label for="{{ form.published_at.id_for_label }}">زمان انتشار <small>(اختیاری، شمسی)</small></label>
+              {{ form.published_at }}
+              {% if form.published_at.errors %}<span class="field-error">{{ form.published_at.errors.0 }}</span>{% endif %}
+              <span class="dash-help">خالی = انتشار فوری. نمونه: ۱۴۰۵/۱۰/۰۱ ۰۹:۰۰</span>
+            </div>
+            <div class="bpe-publish-note" id="bpe-publish-note">
+              <span class="bpe-publish-dot"></span>
+              <span id="bpe-publish-note-text">وضعیت را انتخاب کنید.</span>
+            </div>
+            <div class="form-field">
+              <label for="{{ form.slug.id_for_label }}">نامک (slug)</label>
+              {{ form.slug }}
+              {% if form.slug.errors %}<span class="field-error">{{ form.slug.errors.0 }}</span>{% endif %}
+              <span class="dash-help">خالی = ساخته شدن خودکار از عنوان.</span>
+            </div>
+          </div>
+
+          <!-- Cover image -->
+          <div class="bpe-side-card">
+            <div class="bpe-side-head">
+              <span class="bpe-side-icon purple">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>
+              </span>
+              <h2>تصویر شاخص</h2>
+            </div>
+            <div class="formset-row image-row">
+              <div class="ap-image-row">
+                <label class="ap-image-preview {% if cover_url %}has-image{% endif %}" for="{{ form.image.id_for_label }}">
+                  <img class="ap-image-preview-img" {% if cover_url %}src="{{ cover_url }}"{% else %}hidden{% endif %} alt="پیش‌نمایش تصویر شاخص">
+                  <span class="ap-image-preview-empty">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>
+                    انتخاب تصویر
+                  </span>
+                </label>
+                <div class="ap-image-body">
+                  {{ form.image }}
+                  {% if form.image.errors %}<span class="field-error">{{ form.image.errors.0 }}</span>{% endif %}
+                  <div>
+                    <label class="ap-file-btn" for="{{ form.image.id_for_label }}">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 20h16"/></svg>
+                      {% if cover_url %}تغییر تصویر{% else %}انتخاب فایل{% endif %}
+                    </label>
+                    <span class="ap-file-name"></span>
+                  </div>
+                  <span class="dash-help">تصویر افقی با کیفیت مناسب؛ در کارت و بالای مقاله دیده می‌شود.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Categories and tags -->
+          <div class="bpe-side-card">
+            <div class="bpe-side-head">
+              <span class="bpe-side-icon teal">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v10H3z"/></svg>
+              </span>
+              <h2>دسته‌بندی و برچسب</h2>
+            </div>
+            <div class="form-field">
+              <label>دسته‌بندی‌ها</label>
+              {% if form.categories.field.queryset.exists %}
+                <div class="bpe-cat-list">
+                  {% for checkbox in form.categories %}
+                    <label class="bpe-cat-item" for="{{ checkbox.id_for_label }}">
+                      {{ checkbox.tag }}
+                      <span>{{ checkbox.choice_label }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="bpe-hint">هنوز دسته‌بندی‌ای ندارید. از کادر پایین یکی بسازید.</p>
+              {% endif %}
+              {% if form.categories.errors %}<span class="field-error">{{ form.categories.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="form-field">
+              <label for="{{ form.new_categories.id_for_label }}">دسته‌بندی جدید</label>
+              {{ form.new_categories }}
+              {% if form.new_categories.errors %}<span class="field-error">{{ form.new_categories.errors.0 }}</span>{% endif %}
+              <span class="dash-help">با ویرگول جدا کنید. هنگام ذخیره ساخته و به مطلب اضافه می‌شود.</span>
+            </div>
+            <div class="form-field">
+              <label for="{{ form.tag.id_for_label }}">برچسب اصلی</label>
+              {{ form.tag }}
+              {% if form.tag.errors %}<span class="field-error">{{ form.tag.errors.0 }}</span>{% endif %}
+              <span class="dash-help">روی کارت مطلب در صفحه وبلاگ نمایش داده می‌شود.</span>
+            </div>
+            <div class="form-field">
+              <label for="{{ form.tags.id_for_label }}">برچسب‌های بیشتر</label>
+              {{ form.tags }}
+              {% if form.tags.errors %}<span class="field-error">{{ form.tags.errors.0 }}</span>{% endif %}
+              <span class="dash-help">اختیاری؛ با ویرگول جدا کنید.</span>
+            </div>
+          </div>
+
+          <!-- SEO -->
+          <div class="bpe-side-card">
+            <div class="bpe-side-head">
+              <span class="bpe-side-icon green">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              </span>
+              <h2>تنظیمات سئو</h2>
+            </div>
+            <div class="bpe-seo-preview" aria-hidden="true">
+              <span class="bpe-seo-url" id="bpe-seo-url">/blog/post/.../detail/</span>
+              <strong id="bpe-seo-preview-title">عنوان مطلب در نتایج گوگل</strong>
+              <p id="bpe-seo-preview-desc">توضیح متا اینجا نمایش داده می‌شود.</p>
+            </div>
+            <div class="form-field">
+              <label for="{{ form.seo_title.id_for_label }}">عنوان سئو <small class="bpe-counter" id="bpe-seo-title-count">۰/۷۰</small></label>
+              {{ form.seo_title }}
+              {% if form.seo_title.errors %}<span class="field-error">{{ form.seo_title.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="form-field">
+              <label for="{{ form.seo_description.id_for_label }}">توضیح متا <small class="bpe-counter" id="bpe-seo-desc-count">۰/۱۶۰</small></label>
+              {{ form.seo_description }}
+              {% if form.seo_description.errors %}<span class="field-error">{{ form.seo_description.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="form-field">
+              <label for="{{ form.focus_keyword.id_for_label }}">کلمه کلیدی اصلی</label>
+              {{ form.focus_keyword }}
+              {% if form.focus_keyword.errors %}<span class="field-error">{{ form.focus_keyword.errors.0 }}</span>{% endif %}
+              <span class="dash-help">موضوع اصلی مطلب؛ برای تمرکز نوشتن و بازبینی سئو.</span>
+            </div>
+          </div>
+
+          <div class="bpe-side-tip">
+            <strong>نکته:</strong> تغییرات شما هر چند ثانیه به‌صورت خودکار به شکل پیش‌نویس ذخیره می‌شود. برای انتشار نهایی، دکمه «{% if is_edit %}ذخیره تغییرات{% else %}ثبت مطلب{% endif %}» را بزنید.
+          </div>
+        </aside>
+      </div>
+    </form>
+  </section>
+</div>
+{{ editor_blocks|json_script:"blog-editor-data" }}
+{% endblock %}
