@@ -29,13 +29,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Separate storage for each authenticated user / guest.
     const scope = widget.dataset.chatScope || "guest";
-    const STORAGE_KEY = `aiChat:v2:${scope}`;
+    const STORAGE_KEY = `aiChat:v3:${scope}`;
+    const STORAGE_VERSION = 3;
 
-    const MAX_HISTORY = 8;
     const MAX_MESSAGE_LENGTH = 1000;
     const MAX_ANSWER_LENGTH = 4000;
     const MAX_TRANSCRIPT = 25;
     const MAX_PRODUCTS = 8;
+    const MAX_SECTIONS = 4;
+    const MAX_PRODUCTS_PER_SECTION = 5;
     const MAX_SUGGESTIONS = 5;
 
     const WELCOME =
@@ -57,11 +59,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let busy = false;
     let lastMessage = "";
 
-    // API conversation history.
-    let history = [];
-
     // Data used to reconstruct the visible conversation.
     let transcript = [];
+
+    // Ask the server to drop its stored history on next message.
+    let resetPending = false;
 
     /* ---------- Open / close ---------- */
 
@@ -133,8 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function saveState() {
         try {
             const state = {
-                version: 2,
-                history: history.slice(-MAX_HISTORY),
+                version: STORAGE_VERSION,
                 transcript: transcript.slice(-MAX_TRANSCRIPT),
                 chips: getChipTexts()
             };
@@ -156,7 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const state = JSON.parse(raw);
 
-            if (!state || state.version !== 2) {
+            if (!state || state.version !== STORAGE_VERSION) {
                 return null;
             }
 
@@ -181,27 +182,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* ---------- Validation helpers ---------- */
-
-    function normalizeHistory(items) {
-        if (!Array.isArray(items)) return [];
-
-        return items
-            .slice(-MAX_HISTORY)
-            .filter((item) => {
-                return (
-                    item &&
-                    typeof item === "object" &&
-                    ["user", "assistant"].includes(item.role) &&
-                    typeof item.content === "string" &&
-                    item.content.trim().length > 0 &&
-                    item.content.length <= MAX_MESSAGE_LENGTH
-                );
-            })
-            .map((item) => ({
-                role: item.role,
-                content: item.content.trim()
-            }));
-    }
 
     function normalizeText(value, maxLength = 1000) {
         if (typeof value !== "string") return "";
@@ -237,6 +217,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const rating = Number(product.rating);
+        const originalPrice = Number(product.original_price);
+        const discountPercent = Number(product.discount_percent);
+        const reviewCount = Number(product.review_count);
 
         return {
             name: normalizeText(product.name, 200) || "محصول",
@@ -246,6 +229,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 Number.isFinite(product.price)
                     ? product.price
                     : normalizeText(product.price, 100),
+            originalPrice:
+                Number.isFinite(originalPrice) && originalPrice > 0
+                    ? originalPrice
+                    : null,
+            discountPercent:
+                Number.isFinite(discountPercent) &&
+                discountPercent > 0 &&
+                discountPercent <= 100
+                    ? Math.round(discountPercent)
+                    : 0,
             currency: normalizeText(product.currency, 20) || "تومان",
             rating:
                 Number.isFinite(rating) &&
@@ -253,19 +246,52 @@ document.addEventListener("DOMContentLoaded", () => {
                 rating <= 5
                     ? rating
                     : null,
+            reviewCount:
+                Number.isFinite(reviewCount) && reviewCount > 0
+                    ? Math.floor(reviewCount)
+                    : 0,
             badge: normalizeText(product.badge, 50),
             image: safeURL(product.image, true),
             url: safeURL(product.url, false)
         };
     }
 
-    function normalizeProducts(products) {
+    function normalizeProducts(products, limit = MAX_PRODUCTS) {
         if (!Array.isArray(products)) return [];
 
         return products
-            .slice(0, MAX_PRODUCTS)
+            .slice(0, limit)
             .map(normalizeProduct)
             .filter(Boolean);
+    }
+
+    function normalizeRecommendations(sections) {
+        if (!Array.isArray(sections)) return [];
+
+        const seenKeys = new Set();
+        const result = [];
+
+        sections.forEach((section) => {
+            if (result.length >= MAX_SECTIONS) return;
+            if (!section || typeof section !== "object") return;
+
+            const key = normalizeText(section.key, 50);
+            const title = normalizeText(section.title, 100);
+
+            if (!key || !title || seenKeys.has(key)) return;
+
+            const products = normalizeProducts(
+                section.products,
+                MAX_PRODUCTS_PER_SECTION
+            );
+
+            if (products.length === 0) return;
+
+            seenKeys.add(key);
+            result.push({ key, title, products });
+        });
+
+        return result;
     }
 
     function normalizeSuggestions(items) {
@@ -429,7 +455,8 @@ document.addEventListener("DOMContentLoaded", () => {
             transcript.push({
                 role: side === "user" ? "user" : "assistant",
                 content: text,
-                products: []
+                products: [],
+                recommendations: []
             });
 
             transcript = transcript.slice(-MAX_TRANSCRIPT);
@@ -566,10 +593,27 @@ document.addEventListener("DOMContentLoaded", () => {
             rating.className = "ai-product-rating";
             rating.textContent = `★ ${product.rating.toFixed(1)}`;
 
+            if (product.reviewCount > 0) {
+                rating.title = `${priceFmt.format(product.reviewCount)} نظر ثبت‌شده`;
+            }
+
             meta.appendChild(rating);
         }
 
         body.appendChild(meta);
+
+        if (
+            product.originalPrice !== null &&
+            product.discountPercent > 0 &&
+            product.originalPrice > product.price
+        ) {
+            const oldPrice = document.createElement("span");
+
+            oldPrice.className = "ai-product-old";
+            oldPrice.textContent = `${priceFmt.format(product.originalPrice)} ${product.currency}`;
+
+            body.appendChild(oldPrice);
+        }
 
         if (product.url) {
             const link = document.createElement("a");
@@ -621,6 +665,65 @@ document.addEventListener("DOMContentLoaded", () => {
         scrollEnd();
     }
 
+    function renderRecommendations(sections, products = [], persist = false) {
+        const validSections = normalizeRecommendations(sections);
+
+        if (validSections.length > 0) {
+            const wrap = document.createElement("div");
+            wrap.className = "ai-recs";
+
+            validSections.forEach((section) => {
+                const block = document.createElement("section");
+                block.className = "ai-rec";
+
+                const head = document.createElement("div");
+                head.className = "ai-rec-head";
+
+                const dot = document.createElement("span");
+                dot.className = "ai-rec-dot";
+                dot.setAttribute("aria-hidden", "true");
+
+                const title = document.createElement("h4");
+                title.className = "ai-rec-title";
+                title.textContent = section.title;
+
+                head.appendChild(dot);
+                head.appendChild(title);
+                block.appendChild(head);
+
+                const track = document.createElement("div");
+                track.className = "ai-products";
+
+                const fragment = document.createDocumentFragment();
+
+                section.products.forEach((product) => {
+                    fragment.appendChild(buildProductCard(product));
+                });
+
+                track.appendChild(fragment);
+                block.appendChild(track);
+                wrap.appendChild(block);
+            });
+
+            list.appendChild(wrap);
+
+            if (persist) {
+                const lastEntry = transcript[transcript.length - 1];
+
+                if (lastEntry && lastEntry.role === "assistant") {
+                    lastEntry.recommendations = validSections;
+                    lastEntry.products = [];
+                    saveState();
+                }
+            }
+
+            scrollEnd();
+            return;
+        }
+
+        renderProducts(products, persist);
+    }
+
     /* ---------- Suggestions ---------- */
 
     function renderChips(items) {
@@ -658,7 +761,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function resetConversation() {
         lastMessage = "";
-        history = [];
+        resetPending = true;
         transcript = [];
 
         list.innerHTML = "";
@@ -678,8 +781,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        history = normalizeHistory(state.history);
-
         transcript = state.transcript
             .filter((item) => {
                 return (
@@ -697,6 +798,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 products:
                     item.role === "assistant"
                         ? normalizeProducts(item.products)
+                        : [],
+                recommendations:
+                    item.role === "assistant"
+                        ? normalizeRecommendations(item.recommendations)
                         : []
             }));
 
@@ -714,8 +819,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 { persist: false }
             );
 
-            if (item.role === "assistant" && item.products.length) {
-                renderProducts(item.products);
+            if (
+                item.role === "assistant" &&
+                (item.recommendations.length || item.products.length)
+            ) {
+                renderRecommendations(
+                    item.recommendations,
+                    item.products
+                );
             }
         });
 
@@ -775,7 +886,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 body: JSON.stringify({
                     message: message,
-                    history: history.slice(-MAX_HISTORY)
+                    reset: resetPending
                 })
             });
 
@@ -807,31 +918,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const answer = data.answer.trim();
             const products = normalizeProducts(data.products);
-
-            // Add both messages only after successful response.
-            history.push(
-                {
-                    role: "user",
-                    content: message
-                },
-                {
-                    role: "assistant",
-                    content: answer
-                }
+            const recommendations = normalizeRecommendations(
+                data.recommendations
             );
 
-            history = history.slice(-MAX_HISTORY);
+            resetPending = false;
 
             transcript.push(
                 {
                     role: "user",
                     content: message,
-                    products: []
+                    products: [],
+                    recommendations: []
                 },
                 {
                     role: "assistant",
                     content: answer,
-                    products: products
+                    products: recommendations.length ? [] : products,
+                    recommendations: recommendations
                 }
             );
 
@@ -839,7 +943,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             createMessage("bot", answer);
 
-            renderProducts(products);
+            renderRecommendations(recommendations, products);
 
             renderChips(data.suggestions);
 
@@ -892,7 +996,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (destination.origin !== window.location.origin) {
                 clearStoredState();
-                history = [];
                 transcript = [];
             }
         } catch {
