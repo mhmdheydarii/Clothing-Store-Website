@@ -3254,6 +3254,86 @@ a.adm-stat-card:hover {
 .adm-link { color: #2f6fed; font-size: 13px; text-decoration: none; }
 .adm-link:hover { text-decoration: underline; }
 
+/* Blog list table: aligned columns and spaced action buttons */
+@media (min-width: 761px) {
+  .adm-table-blog { table-layout: fixed; width: 100%; }
+  .adm-table-blog th,
+  .adm-table-blog td { text-align: right; vertical-align: middle; }
+  .adm-table-blog th:nth-child(2) { width: 120px; }
+  .adm-table-blog th:nth-child(3) { width: 130px; }
+  .adm-table-blog th:nth-child(4) { width: 115px; }
+  .adm-table-blog th:nth-child(5) { width: 240px; }
+  .adm-table-blog td { white-space: normal; }
+  .adm-table-blog .adm-product-cell { min-width: 0; }
+  .adm-table-blog .adm-product-info { flex: 1; min-width: 0; }
+  .adm-table-blog .adm-product-info strong,
+  .adm-table-blog .adm-product-info span {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .adm-table-blog .adm-badge { white-space: nowrap; }
+  .adm-table-blog td:nth-child(4) { white-space: nowrap; color: #4b5563; }
+  .adm-table-blog td.adm-td-actions { white-space: nowrap; }
+  .adm-table-blog .adm-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .adm-table-blog .adm-actions .inline-form { display: flex; }
+  .adm-table-blog .adm-actions .adm-action-btn { white-space: nowrap; }
+}
+
+/* Category list table (matched by its Slug column, no HTML change needed) */
+@media (min-width: 761px) {
+  .adm-table:has(td[data-label="نامک"]) { table-layout: fixed; width: 100%; }
+  .adm-table:has(td[data-label="نامک"]) th,
+  .adm-table:has(td[data-label="نامک"]) td {
+    text-align: right;
+    vertical-align: middle;
+    padding: 13px 16px;
+  }
+  .adm-table:has(td[data-label="نامک"]) th:nth-child(2) { width: 150px; }
+  .adm-table:has(td[data-label="نامک"]) th:nth-child(3) { width: 120px; }
+  .adm-table:has(td[data-label="نامک"]) th:nth-child(4) { width: 120px; }
+  .adm-table:has(td[data-label="نامک"]) th:nth-child(5) { width: 170px; }
+  .adm-table:has(td[data-label="نامک"]) th:nth-child(3),
+  .adm-table:has(td[data-label="نامک"]) td:nth-child(3),
+  .adm-table:has(td[data-label="نامک"]) th:nth-child(4),
+  .adm-table:has(td[data-label="نامک"]) td:nth-child(4) { text-align: center; }
+  .adm-table:has(td[data-label="نامک"]) td { white-space: nowrap; }
+  .adm-table:has(td[data-label="نامک"]) td:first-child strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .adm-table:has(td[data-label="نامک"]) td:nth-child(2) {
+    color: #6b7280;
+    font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .adm-table:has(td[data-label="نامک"]) td:nth-child(3) .adm-link { font-weight: 600; }
+  .adm-table:has(td[data-label="نامک"]) td:nth-child(4) { color: #4b5563; }
+  .adm-table:has(td[data-label="نامک"]) td.adm-td-actions { padding-inline: 16px; }
+  .adm-table:has(td[data-label="نامک"]) .adm-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .adm-table:has(td[data-label="نامک"]) .adm-actions .inline-form { display: flex; }
+  .adm-table:has(td[data-label="نامک"]) .adm-actions .adm-action-btn {
+    justify-content: center;
+    min-width: 64px;
+    white-space: nowrap;
+  }
+}
+
 /* Pagination */
 .adm-pagination {
   display: flex;

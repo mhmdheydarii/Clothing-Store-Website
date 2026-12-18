@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load blog_tags %}
-
+{% load  %}
 {% block title %}{{ object.seo_title|default:object.title }} | مجله لباستو{% endblock %}
 {% block meta_description %}{{ object.seo_description|default:object.brief_description }}{% endblock %}
 
@@ -9,12 +9,6 @@
 <!-- ARTICLE -->
 <section class="article">
   <div class="container">
-
-    <div class="breadcrumb" style="text-align:center; margin-bottom:20px;">
-      <a href="{% url 'website:index' %}">خانه</a> /
-      <a href="{% url 'blog:post-list' %}">وبلاگ</a> /
-      {{ object.title }}
-    </div>
 
     <!-- HEAD -->
     <div class="article-head">
