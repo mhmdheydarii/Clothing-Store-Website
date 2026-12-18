@@ -3,84 +3,88 @@
 {% load shop_tags %}
 {% load jformat %}
 {% block content %}
-<!-- PAGE HEADER -->
-<section class="page-header">
+
+<!-- HERO -->
+<section class="page-header pd-hero">
   <div class="container">
     <div class="breadcrumb">
       <a href="{% url 'website:index' %}">خانه</a> /
       <a href="{% url 'shop:products' %}">محصولات</a> /
-      {{object.name}}
+      {{ object.name }}
     </div>
-    <h1>{{object.name}}</h1>
+    <h1>{{ object.name }}</h1>
   </div>
 </section>
 
 <!-- PRODUCT DETAIL -->
-<section class="product-detail">
+<section class="product-detail pd-page">
   <div class="container">
-    <div class="detail-grid">
+
+    <div class="pd-grid">
 
       <!-- GALLERY -->
-      <div class="gallery">
-        <div class="gallery-main">
+      <div class="pd-gallery">
+        <div class="pd-gallery-main">
           {% with object.product_images.all as imgs %}
           {% for img in imgs %}
           {% if img.is_main %}
-          <img id="gallery-main-img" src="{{img.image.url}}" alt="{{object.name}}">
+          <img id="gallery-main-img" src="{{ img.image.url }}" alt="{{ object.name }}">
           {% endif %}
           {% endfor %}
           {% endwith %}
+          <button type="button" class="pd-zoom" aria-label="نمایش بزرگ تصویر"
+            onclick="window.open(document.getElementById('gallery-main-img').src, '_blank')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
+              <path d="M11 8.5v5M8.5 11h5" />
+            </svg>
+          </button>
         </div>
 
-
-        <div class="gallery-thumbs">
+        <div class="pd-thumbs">
           {% for img in object.product_images.all %}
-          <img src="{{img.image.url}}" class="{% if img.is_main %}active{% endif %}" data-img="{{img.image.url}}">
+          <img src="{{ img.image.url }}" alt="{{ object.name }}" class="{% if img.is_main %}active{% endif %}"
+            data-img="{{ img.image.url }}" loading="lazy">
           {% endfor %}
         </div>
       </div>
 
       <!-- INFO -->
-      <div class="detail-info">
+      <div class="pd-info detail-info">
 
-        <span class="product-cat">{{object.category.name}}</span>
-        <h1>{{object.name}}</h1>
+        <span class="pd-tag">{{ object.category.name }}</span>
+        <h1 class="pd-title">{{ object.name }}</h1>
 
-        <!--<div class="detail-rating">
-          <span class="stars">★★★★★</span>
-          ۴.۸ از ۵ · ۳۴ نظر
-        </div>-->
+        <div class="pd-rating">
+          <strong class="pd-rating-value">{{ object.avg_rate|default:0|floatformat:1 }}</strong>
+          <span class="pd-rating-star" aria-hidden="true">★</span>
+          <span class="pd-rating-count">({{ review|length }} نظر مشتری)</span>
+        </div>
 
-        <div class="detail-price">
+        <p class="pd-desc">{{ object.brief_description }}</p>
+
+        <div class="pd-price-row">
           {% if object.discount_percent %}
-          <span><del class="product-price formatted-price">
-              {{ object.price }}
-            </del></span>
-          <strong class="product-price formatted-price">{{object.get_price }}</strong>
+          <span class="pd-discount">{{ object.discount_percent }}٪ تخفیف</span>
+          <strong class="pd-price formatted-price" data-price="{{ object.get_price }}">{{ object.get_price }}</strong>
+          <del class="pd-old formatted-price" data-price="{{ object.price }}">{{ object.price }}</del>
           {% else %}
-          <strong class="formatted-price">{{object.price }}</strong>
+          <strong class="pd-price formatted-price" data-price="{{ object.price }}">{{ object.price }}</strong>
           {% endif %}
         </div>
 
-        <p class="detail-desc">
-          {{object.brief_description}}
-        </p>
-
-        <!-- ADD TO CART FORM -->
-        <!--<form method="post" action="">-->
-        <!-- csrf_token رو اینجا بذار -->
-
-        <!-- رنگ‌ها — اینجا for بزن روی product.colors -->
-        <div class="size-row">
-          <div class="size-label">انتخاب رنگ</div>
-        </div>
-        <div class="color-options" style="margin-bottom:20px;">
+        <!-- COLORS -->
+        {% if colors %}
+        <div class="pd-label">انتخاب رنگ</div>
+        <div class="color-options pd-swatches">
           {% for color in colors %}
-          <label title="{{color.name}}">
-            <input type="radio" name="color" value="{{color.id}}" style="display:none;">
+          <label title="{{ color.name }}">
+            <input type="radio" name="color" value="{{ color.id }}" style="display:none;">
             <span class="swatch {% if request.GET.color == color.id|stringformat:'s' %}active{% endif %}"
-              style="background-color: {{ color.code }}; width:26px; height:26px;" onclick="document.querySelectorAll('.color-options .swatch').forEach(s => s.classList.remove('active'));
-                  this.classList.add('active'); 
+              style="background-color: {{ color.code }};"
+              onclick="document.querySelectorAll('.color-options .swatch').forEach(s => s.classList.remove('active'));
+                  this.classList.add('active');
                   const url = new window.URL(window.location.href);
                   url.searchParams.set('color', this.previousElementSibling.value);
                   window.location.href = url.toString();">
@@ -88,52 +92,72 @@
           </label>
           {% endfor %}
         </div>
+        {% endif %}
 
-        <!-- سایزها — اینجا for بزن روی product.sizes -->
-        <div class="size-row">
-          <div class="size-label">انتخاب سایز</div>
-          <a href="blog-post.html?slug=size-guide" class="size-guide-link">راهنمای سایزبندی</a>
-        </div>
-        <div class="size-options" style="margin-bottom:22px;">
+        <!-- SIZES -->
+        {% if sizes %}
+        <div class="pd-label">انتخاب سایز</div>
+        <div class="size-options pd-sizes">
           {% for size in sizes %}
-          <button type="button" class="{% if request.GET.size == size.id|stringformat:'s'%}active{% endif %}" onclick="document.querySelectorAll('.size-options button').forEach(b=>b.classList.remove('active'));this.classList.add('active');
+          <button type="button" class="{% if request.GET.size == size.id|stringformat:'s' %}active{% endif %}"
+            data-size="{{ size.id }}"
+            onclick="document.querySelectorAll('.size-options button').forEach(b=>b.classList.remove('active'));this.classList.add('active');
               const url = new window.URL(window.location.href);
               url.searchParams.set('size', this.dataset.size);
-              window.location.href = url.toString();" data-size="{{size.id}}">{{size.name}}</button>
-          <input type="hidden" name="size" id="size-input" value="{{size.name}}">
+              window.location.href = url.toString();">{{ size.name }}</button>
           {% endfor %}
         </div>
+        {% endif %}
 
-        <!-- تعداد + افزودن به سبد -->
+        <!-- ADD TO CART -->
         {% if variant %}
-        {% if variant.stock > 0 %}
-        <div class="qty-add-row">
-          <button type="submit" class="btn btn-primary" onclick="AddToCart('{{variant.id}}')" style="flex:1;">
+          {% if variant.stock > 0 %}
+          <button type="submit" class="pd-add-btn" onclick="AddToCart('{{ variant.id }}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h2l2.2 11.1a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 8H6" />
+              <circle cx="9.5" cy="21" r="1.2" />
+              <circle cx="18" cy="21" r="1.2" />
+            </svg>
             افزودن به سبد خرید
           </button>
-        </div>
+          {% else %}
+          <button class="pd-add-btn" disabled>موجودی کالا به اتمام رسیده است</button>
+          {% endif %}
         {% else %}
-        <div class="qty-add-row">
-          <button class="btn btn-outline-dange" disabled style="flex:1;">
-            موجودی کالا به اتمام رسیده است
-          </button>
-        </div>
-        {% endif %}
-        {% else %}
-        <div class="qty-add-row">
-          <button class="btn btn-outline-dange" disabled style="flex:1;">
-            لطفا رنگ و سایز را انتخاب کنید
-          </button>
-        </div>
+        <button class="pd-add-btn" disabled>لطفا رنگ و سایز را انتخاب کنید</button>
         {% endif %}
 
-        <!--</form>-->
-        <!-- /FORM -->
-
-        <div class="detail-perks">
-          <div>✓ ارسال به سراسر ایران، حداکثر ۴۸ ساعت</div>
-          <div>✓ هفت روز ضمانت بازگشت کالا</div>
-          <div>✓ پرداخت در محل برای تهران</div>
+        <!-- PERKS -->
+        <div class="pd-perks">
+          <div class="pd-perk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l7 3v5.5c0 4.4-2.9 7.6-7 9.5-4.1-1.9-7-5.1-7-9.5V6l7-3z" />
+              <path d="M9 12l2.2 2.2L15.5 10" />
+            </svg>
+            <span>پرداخت امن</span>
+          </div>
+          <div class="pd-perk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h11v10H3z" />
+              <path d="M14 9h4l3 3v4h-7" />
+              <circle cx="7" cy="18" r="2" />
+              <circle cx="17.5" cy="18" r="2" />
+            </svg>
+            <span>ارسال سریع</span>
+          </div>
+          <div class="pd-perk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12a8 8 0 0 1 13.7-5.6" />
+              <path d="M18 3v4h-4" />
+              <path d="M20 12a8 8 0 0 1-13.7 5.6" />
+              <path d="M6 21v-4h4" />
+            </svg>
+            <span>ضمانت بازگشت کالا</span>
+          </div>
         </div>
 
       </div>
@@ -141,123 +165,121 @@
 
     </div>
 
-    <!-- TABS -->
-    <div class="tabs-bar">
-      <button class="tab-btn active" data-tab="desc">توضیحات</button>
-      <button class="tab-btn" data-tab="care">دیدگاه‌ها</button>
-    </div>
+    <!-- TABS CARD -->
+    <div class="pd-tabs-card">
+      <div class="pd-tabs-bar">
+        <button class="tab-btn active" data-tab="desc">توضیحات</button>
+        <button class="tab-btn" data-tab="care">نظرات کاربران ({{ review|length }})</button>
+      </div>
 
-    <div class="tab-panel active" data-panel="desc">
-      <p>{{object.description}}</p>
-    </div>
+      <div class="tab-panel active pd-tab-panel" data-panel="desc">
+        <p>{{ object.description|linebreaksbr }}</p>
+      </div>
 
-    <div class="tab-panel" data-panel="care">
-      <section class="rv" id="rvReviews">
+      <div class="tab-panel pd-tab-panel" data-panel="care">
+        <section class="rv" id="rvReviews">
 
-        <header class="rv__head">
-          <h3 class="rv__title">دیدگاه‌ها و امتیاز کاربران</h3>
-        </header>
+          <header class="rv__head">
+            <h3 class="rv__title">دیدگاه‌ها و امتیاز کاربران</h3>
+          </header>
 
-        <!-- خلاصه امتیاز -->
-        <div class="rv__summary rv__reveal">
-          <div class="rv__score">
-            <span class="rv__avg" data-count="{{ object.avg_rate|default:0 }}">۰</span>
-            <span class="rv__max">از ۵</span>
-            <div class="rv__stars" aria-label="میانگین امتیاز {{ object.avg_rate|default:0 }} از ۵">
-              {% for i in "12345" %}
-              <span class="rv__star {% if forloop.counter <= object.avg_rate %}is-on{% endif %}">★</span>
-              {% endfor %}
-            </div>
-            <span class="rv__count">{{ review|length }} دیدگاه</span>
-          </div>
-          <div class="rv__bars" id="rvBars" aria-label="توزیع امتیازها"></div>
-        </div>
-
-        <!-- لیست دیدگاه‌ها -->
-        <div class="rv__list">
-          {% for item in review %}
-          <article class="rv__item" data-rate="{{ item.rate }}" style="--d: {{ forloop.counter0 }};">
-            <header class="rv__item-head">
-              <div class="rv__author">
-                <span class="rv__avatar" aria-hidden="true">{{ item.user.user_profile.fullname|slice:":1" }}</span>
-                <strong>{{ item.user.user_profile.fullname }}</strong>
-              </div>
-              <div class="rv__stars rv__stars--sm" aria-label="امتیاز {{ item.rate }} از ۵">
+          <!-- خلاصه امتیاز -->
+          <div class="rv__summary rv__reveal">
+            <div class="rv__score">
+              <span class="rv__avg" data-count="{{ object.avg_rate|default:0 }}">۰</span>
+              <span class="rv__max">از ۵</span>
+              <div class="rv__stars" aria-label="میانگین امتیاز {{ object.avg_rate|default:0 }} از ۵">
                 {% for i in "12345" %}
-                <span class="rv__star {% if forloop.counter <= item.rate %}is-on{% endif %}">★</span>
+                <span class="rv__star {% if forloop.counter <= object.avg_rate %}is-on{% endif %}">★</span>
                 {% endfor %}
               </div>
-            </header>
-            <p class="rv__text">{{ item.description }}</p>
-            <time class="rv__date" datetime="{{ item.created_date|date:'Y-m-d' }}">{{ item.created_date|jformat:"%Y/%m/%d" }}</time>
-          </article>
-          {% empty %}
-          <div class="rv__empty">
-            <span class="rv__empty-icon" aria-hidden="true">💬</span>
-            <p>هنوز نظری برای این محصول ثبت نشده است. اولین نفری باشید که نظر می‌دهد!</p>
+              <span class="rv__count">{{ review|length }} دیدگاه</span>
+            </div>
+            <div class="rv__bars" id="rvBars" aria-label="توزیع امتیازها"></div>
           </div>
-          {% endfor %}
-        </div>
 
-        <!-- فرم ثبت دیدگاه -->
-        <div class="rv__form-wrap rv__reveal">
-          <h4 class="rv__form-title">ثبت دیدگاه شما</h4>
-
-          {% if user.is_authenticated %}
-            {% if not has_reviewed %}
-            <form method="post" action="{% url 'review:submit_review' %}" class="rv__form" id="rvForm" novalidate>
-              {% csrf_token %}
-              <input type="hidden" name="product" value="{{ object.id }}">
-
-              <fieldset class="rv__field">
-                <legend class="rv__label">امتیاز شما به این محصول</legend>
-                <div class="rv__rate-input" id="rvRate">
+          <!-- لیست دیدگاه‌ها -->
+          <div class="rv__list">
+            {% for item in review %}
+            <article class="rv__item" data-rate="{{ item.rate }}" style="--d: {{ forloop.counter0 }};">
+              <header class="rv__item-head">
+                <div class="rv__author">
+                  <span class="rv__avatar" aria-hidden="true">{{ item.user.user_profile.fullname|slice:":1" }}</span>
+                  <strong>{{ item.user.user_profile.fullname }}</strong>
+                </div>
+                <div class="rv__stars rv__stars--sm" aria-label="امتیاز {{ item.rate }} از ۵">
                   {% for i in "12345" %}
-                  <input type="radio" name="rate" id="rate-{{ i }}" value="{{ i }}" class="rv__radio">
-                  <label for="rate-{{ i }}" class="rv__star-btn" data-value="{{ i }}" aria-label="{{ i }} ستاره">★</label>
+                  <span class="rv__star {% if forloop.counter <= item.rate %}is-on{% endif %}">★</span>
                   {% endfor %}
                 </div>
-                <span class="rv__error" id="rvRateError" aria-live="polite"></span>
-              </fieldset>
+              </header>
+              <p class="rv__text">{{ item.description }}</p>
+              <time class="rv__date" datetime="{{ item.created_date|date:'Y-m-d' }}">{{ item.created_date|jformat:"%Y/%m/%d" }}</time>
+            </article>
+            {% empty %}
+            <div class="rv__empty">
+              <span class="rv__empty-icon" aria-hidden="true">💬</span>
+              <p>هنوز نظری برای این محصول ثبت نشده است. اولین نفری باشید که نظر می‌دهد!</p>
+            </div>
+            {% endfor %}
+          </div>
 
-              <div class="rv__field">
-                <label class="rv__label" for="rvText">متن دیدگاه شما</label>
-                <textarea id="rvText" name="description" rows="5" maxlength="500" class="rv__textarea"
-                  placeholder="تجربه خودتان از استفاده این محصول را با ما در میان بگذارید..."></textarea>
-                <div class="rv__meta">
-                  <span class="rv__error" id="rvTextError" aria-live="polite"></span>
-                  <span class="rv__counter"><span id="rvCount">۰</span> / ۵۰۰</span>
+          <!-- فرم ثبت دیدگاه -->
+          <div class="rv__form-wrap rv__reveal">
+            <h4 class="rv__form-title">ثبت دیدگاه شما</h4>
+
+            {% if user.is_authenticated %}
+              {% if not has_reviewed %}
+              <form method="post" action="{% url 'review:submit_review' %}" class="rv__form" id="rvForm" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="product" value="{{ object.id }}">
+
+                <fieldset class="rv__field">
+                  <legend class="rv__label">امتیاز شما به این محصول</legend>
+                  <div class="rv__rate-input" id="rvRate">
+                    {% for i in "12345" %}
+                    <input type="radio" name="rate" id="rate-{{ i }}" value="{{ i }}" class="rv__radio">
+                    <label for="rate-{{ i }}" class="rv__star-btn" data-value="{{ i }}" aria-label="{{ i }} ستاره">★</label>
+                    {% endfor %}
+                  </div>
+                  <span class="rv__error" id="rvRateError" aria-live="polite"></span>
+                </fieldset>
+
+                <div class="rv__field">
+                  <label class="rv__label" for="rvText">متن دیدگاه شما</label>
+                  <textarea id="rvText" name="description" rows="5" maxlength="500" class="rv__textarea"
+                    placeholder="تجربه خودتان از استفاده این محصول را با ما در میان بگذارید..."></textarea>
+                  <div class="rv__meta">
+                    <span class="rv__error" id="rvTextError" aria-live="polite"></span>
+                    <span class="rv__counter"><span id="rvCount">۰</span> / ۵۰۰</span>
+                  </div>
                 </div>
-              </div>
 
-              <button type="submit" class="rv__btn" id="rvSubmit">
-                <span class="rv__btn-text">ثبت دیدگاه</span>
-                <span class="rv__spinner" aria-hidden="true"></span>
-              </button>
-            </form>
+                <button type="submit" class="rv__btn" id="rvSubmit">
+                  <span class="rv__btn-text">ثبت دیدگاه</span>
+                  <span class="rv__spinner" aria-hidden="true"></span>
+                </button>
+              </form>
+              {% else %}
+                <div class="rv__empty">
+                  <p>شما برای این محصول دیدگاهی ثبت کرده اید.</p>
+                </div>
+              {% endif %}
             {% else %}
-              <div class="rv__empty">
-                <p>شما برای این محصول دیدگاهی ثبت کرده اید.</p>
-              </div>
+              <p class="rv__done">
+                برای ثبت دیدگاه و امتیاز، لطفا ابتدا
+                <a href="{% url 'accounts:login' %}">وارد حساب کاربری</a> خود شوید.
+              </p>
             {% endif %}
-          {% else %}
-            <p class="rv__done">
-              برای ثبت دیدگاه و امتیاز، لطفا ابتدا
-              <a href="{% url 'accounts:login' %}">وارد حساب کاربری</a> خود شوید.
-            </p>
-          {% endif %}
-        </div>
+          </div>
 
-      </section>
+        </section>
+      </div>
     </div>
 
     {% show_similar_products object %}
 
   </div>
 </section>
-
-<div class="modal-overlay" id="modal-overlay"></div>
-<div class="product-modal" id="product-modal"></div>
-<div class="toast" id="toast"></div>
 
 {% endblock %}
