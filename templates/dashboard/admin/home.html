@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load jformat %}
 
 {% block content %}
 <div class="container dash-layout">
@@ -122,8 +123,8 @@
               </td>
               <td data-label="تاریخ ثبت">
                 <div class="hm-date">
-                  <strong>{{ order.created_date|date:"Y/m/d" }}</strong>
-                  <small>{{ order.created_date|date:"H:i" }}</small>
+                  <strong>{{ order.created_date|jformat:"%Y/%m/%d" }}</strong>
+                  <small>{{ order.created_date|jformat:"%H:%M" }}</small>
                 </div>
               </td>
               <td data-label="مبلغ">
