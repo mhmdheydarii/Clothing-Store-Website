@@ -475,35 +475,35 @@
   /* ---------------------------------------------------------
      کاتالوگ: قیمت، اعداد، مرتب‌سازی، صفحه‌بندی و فیلتر موبایل
   --------------------------------------------------------- */
+function initCatalog() {
+    const roots = document.querySelectorAll(".catalog-page");
+    if (!roots.length) return;
 
-  function initCatalog() {
-    const root = document.querySelector(".catalog-page");
-    if (!root) return;
+    roots.forEach((root) => {
+        const priceUnit = root.dataset.priceUnit || "toman";
 
-    const priceUnit = root.dataset.priceUnit || "toman";
+        function formatPrice(raw) {
+            const normalized = String(raw ?? "").replace(/[^\d.]/g, "");
+            const number = Number(normalized);
 
-    function formatPrice(raw) {
-      const normalized = String(raw ?? "").replace(/[^\d.]/g, "");
-      const number = Number(normalized);
+            if (!Number.isFinite(number)) return formatNumber(0);
 
-      if (!Number.isFinite(number)) return formatNumber(0);
-
-      const toman = priceUnit === "rial" ? number / 10 : number;
-      return formatNumber(Math.round(toman));
-    }
-
-    root.querySelectorAll("[data-price]").forEach((element) => {
-      element.textContent = formatPrice(element.dataset.price);
-    });
-
-    root.querySelectorAll("[data-num]").forEach((element) => {
-      element.childNodes.forEach((node) => {
-        if (node.nodeType === Node.TEXT_NODE) {
-          node.nodeValue = toPersian(node.nodeValue);
+            const toman = priceUnit === "rial" ? number / 10 : number;
+            return formatNumber(Math.round(toman));
         }
-      });
-    });
 
+        root.querySelectorAll("[data-price]").forEach((element) => {
+            element.textContent = formatPrice(element.dataset.price);
+        });
+
+        root.querySelectorAll("[data-num]").forEach((element) => {
+            element.childNodes.forEach((node) => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    node.nodeValue = toPersian(node.nodeValue);
+                }
+            });
+        });
+    });
     const sortSelect = document.getElementById("cpSort");
     sortSelect?.addEventListener("change", () => {
       sortSelect.form?.requestSubmit();
