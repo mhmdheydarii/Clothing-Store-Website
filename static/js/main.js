@@ -504,6 +504,7 @@ function initCatalog() {
             });
         });
     });
+    const root = roots[0];
     const sortSelect = document.getElementById("cpSort");
     sortSelect?.addEventListener("change", () => {
       sortSelect.form?.requestSubmit();
