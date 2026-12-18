@@ -1,5 +1,5 @@
 {% load static %}
-
+{% load jformat  %}
 
 <div class="blog-grid">
     {% for post in latest_posts %}
@@ -10,7 +10,7 @@
             <span class="blog-tag">{{post.tag}}</span>
             <h3>{{post.title}}</h3>
             <p>{{post.brief_description}}</p>
-            <span class="blog-meta">{{post.created_date|date:"M d / h:m"}}</span>
+            <span class="blog-meta">{{post.created_date|jformat:'%Y/%m/%d'}}</span>
         </div>
     </a>
     {% endfor %}

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load jformat  %}
 
 {% block content %}
 <!-- PAGE HEADER -->
@@ -33,7 +34,7 @@
 
           <p>{{object.brief_description}}</p>
 
-          <span class="blog-meta">{{object.created_date|date:'M d'}}</span>
+          <span class="blog-meta">{{object.created_date|jformat:'%Y/%m/%d'}}</span>
         </div>
 
       </a>

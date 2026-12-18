@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load blog_tags %}
-{% load  %}
+{% load jformat  %}
 {% block title %}{{ object.seo_title|default:object.title }} | مجله لباستو{% endblock %}
 {% block meta_description %}{{ object.seo_description|default:object.brief_description }}{% endblock %}
 
@@ -14,7 +14,7 @@
     <div class="article-head">
       <span class="blog-tag">
         {{ object.tag }}
-        {% if object.published_at %}· {{ object.published_at|date:'Y/m/d' }}{% else %}· {{ object.created_date|date:'Y/m/d' }}{% endif %}
+        {% if object.published_at %}· {{ object.published_at|jformat:'%Y/%m/%d' }}{% else %}· {{ object.created_date|jformat:'%Y/%m/%d' }}{% endif %}
       </span>
 
       <h1>{{ object.title }}</h1>
