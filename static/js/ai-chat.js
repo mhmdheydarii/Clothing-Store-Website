@@ -69,11 +69,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function setOpen(open) {
         box.classList.toggle("active", open);
+        widget.classList.toggle("is-open", open);
         box.setAttribute("aria-hidden", String(!open));
         toggle.setAttribute("aria-expanded", String(open));
 
         if (open) {
-            setTimeout(() => input.focus(), 250);
+            scrollEnd(true);
+            setTimeout(() => input.focus(), 200);
         } else {
             closeMenu();
         }
@@ -381,6 +383,8 @@ document.addEventListener("DOMContentLoaded", () => {
         sendBtn.disabled =
             state || input.value.trim() === "";
 
+        sendBtn.classList.toggle("is-busy", state);
+
         chipsBox.querySelectorAll(".ai-chip").forEach((chip) => {
             chip.disabled = state;
         });
@@ -555,6 +559,16 @@ document.addEventListener("DOMContentLoaded", () => {
             media.appendChild(badge);
         }
 
+        if (product.discountPercent > 0) {
+            const discount = document.createElement("span");
+
+            discount.className = "ai-product-discount";
+            discount.textContent = `${priceFmt.format(product.discountPercent)}٪`;
+            discount.setAttribute("aria-label", "تخفیف");
+
+            media.appendChild(discount);
+        }
+
         const body = document.createElement("div");
         body.className = "ai-product-body";
 
@@ -594,7 +608,12 @@ document.addEventListener("DOMContentLoaded", () => {
             rating.textContent = `★ ${product.rating.toFixed(1)}`;
 
             if (product.reviewCount > 0) {
+                const count = document.createElement("span");
+
+                count.className = "ai-product-rating-count";
+                count.textContent = `(${priceFmt.format(product.reviewCount)})`;
                 rating.title = `${priceFmt.format(product.reviewCount)} نظر ثبت‌شده`;
+                rating.appendChild(count);
             }
 
             meta.appendChild(rating);
@@ -687,8 +706,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 title.className = "ai-rec-title";
                 title.textContent = section.title;
 
+                const count = document.createElement("span");
+                count.className = "ai-rec-count";
+                count.textContent = `${priceFmt.format(section.products.length)} محصول`;
+
                 head.appendChild(dot);
                 head.appendChild(title);
+                head.appendChild(count);
                 block.appendChild(head);
 
                 const track = document.createElement("div");
