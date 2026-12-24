@@ -4,7 +4,7 @@ from django.views.generic import CreateView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.contrib.auth import login
 from django.contrib.auth.views import LoginView ,LogoutView, PasswordResetView, PasswordResetDoneView, PasswordResetConfirmView
-from .forms import RegisterForm, CustomLoginForm
+from .forms import RegisterForm, CustomLoginForm, CustomPasswordResetForm
 from .models import User, Profile
 
 # Create your views here.
@@ -34,6 +34,7 @@ class CustomLogoutView(LogoutView):
 class CustomPasswordResetView(PasswordResetView):
     template_name = "accounts/password-reset.html"
     success_url = reverse_lazy("accounts:password-reset-done")
+    form_class = CustomPasswordResetForm
 
 class CustomPasswordResetDoneView(PasswordResetDoneView):
     template_name = "accounts/password-reset-done.html"
