@@ -11,6 +11,7 @@
         {% csrf_token %}
         <div class="form-field"><label>ایمیل</label><input type="email" name="username"  placeholder="[email protected]"></div>
         <div class="form-field"><label>رمز عبور</label><input type="password" name="password"  placeholder="••••••••"></div>
+        {% include "includes/captcha/captcha_field.html" %}
         <p class="form-error" id="login-error"></p>
         <button type="submit" class="btn btn-primary btn-block">ورود</button>
       </form>

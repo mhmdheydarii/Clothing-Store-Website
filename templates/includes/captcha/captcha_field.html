@@ -1,0 +1,25 @@
+
+<div class="captcha-wrapper">
+
+    <label class="captcha-label">
+        کد امنیتی
+    </label>
+
+    <div class="captcha-image-container">
+        {{ form.captcha }}
+        <button
+            type="button"
+            class="captcha-refresh"
+            data-refresh-url="{% url 'captcha-refresh' %}"
+            aria-label="تغییر تصویر امنیتی">
+            ↻
+        </button>
+    </div>
+
+    {% if form.captcha.errors %}
+        <div class="captcha-error">
+            {{ form.captcha.errors }}
+        </div>
+    {% endif %}
+
+</div>

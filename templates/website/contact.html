@@ -35,7 +35,7 @@
       <div class="form-field"><label>نام و نام خانوادگی شما</label><input name="fullname" required placeholder="نام و نام خانوادگی"></div>
       <div class="form-field"><label>ایمیل</label><input type="email" name="email" required placeholder="[email protected]"></div>
       <div class="form-field"><label>پیام شما</label><textarea name="message" rows="4" required placeholder="پیام خود را بنویسید..."></textarea></div>
-      {{form.captcha}}
+      {% include "includes/captcha/captcha_field.html" %}
       <button type="submit" class="btn btn-primary btn-block">ارسال پیام</button>
     </form>
   </div>

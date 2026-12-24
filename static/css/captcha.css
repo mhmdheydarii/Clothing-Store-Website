@@ -1,0 +1,123 @@
+
+/* CAPTCHA */
+.captcha-wrapper {
+    width: 100%;
+    margin: 18px 0;
+    direction: rtl;
+}
+
+.captcha-label {
+    display: block;
+    margin-bottom: 12px;
+    color: #171717;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* Main row */
+.captcha-image-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+/* CAPTCHA image */
+.captcha-image-container img {
+    width: 130px;
+    height: 48px;
+    flex-shrink: 0;
+    object-fit: fill;
+    border: 1px solid #dedbd3;
+    border-radius: 9px;
+    background: #faf7f1;
+}
+
+/* CAPTCHA input */
+.captcha-image-container input[name="captcha_1"] {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    padding: 0 14px;
+    background: #faf7f1;
+    border: 1px solid #dedbd3;
+    border-radius: 9px;
+    outline: none;
+    box-shadow: none;
+    color: #292929;
+    font-family: inherit;
+    font-size: 15px;
+    text-align: center;
+    direction: ltr;
+    letter-spacing: 3px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.captcha-image-container input[name="captcha_1"]:focus {
+    border-color: #cba45f;
+    box-shadow: 0 0 0 3px rgba(203, 164, 95, .12);
+}
+
+/* Refresh button */
+.captcha-refresh {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: #159b83;
+    color: white;
+    font-size: 19px;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.captcha-refresh:hover {
+    background: #107b69;
+}
+
+.captcha-refresh:active {
+    transform: scale(.95);
+}
+
+.captcha-refresh:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* Error */
+.captcha-error {
+    margin-top: 8px;
+    color: #dc3545;
+    font-size: 12px;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .captcha-image-container {
+        gap: 6px;
+    }
+
+    .captcha-image-container img {
+        width: 105px;
+        height: 44px;
+    }
+
+    .captcha-image-container input[name="captcha_1"] {
+        height: 44px;
+        font-size: 14px;
+    }
+
+    .captcha-refresh {
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+    }
+}

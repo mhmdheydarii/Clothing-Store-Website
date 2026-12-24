@@ -13,6 +13,7 @@
         <div class="form-field"><label>ایمیل</label><input type="email" name="email" required placeholder="[email protected]"></div>
         <div class="form-field"><label>رمز عبور</label><input type="password" name="password1" required placeholder="حداقل 8 کاراکتر"></div>
         <div class="form-field"><label>تکرار رمز عبور</label><input type="password" name="password2" required placeholder="حداقل 8 کاراکتر"></div>
+        {% include "includes/captcha/captcha_field.html" %}
         <p class="form-error" id="register-error"></p>
         <button type="submit" class="btn btn-primary btn-block">ثبت‌نام</button>
       </form>

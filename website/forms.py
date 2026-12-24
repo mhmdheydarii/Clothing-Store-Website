@@ -4,7 +4,13 @@ from captcha.fields import CaptchaField
 
 
 class ContactForm(forms.ModelForm):
-    captcha = CaptchaField()
+    captcha = CaptchaField(
+            label="کد امنیتی",
+            error_messages={
+                "invalid": "کد امنیتی وارد شده صحیح نیست.",
+                "required": "لطفاً کد امنیتی را وارد کنید.",
+            }
+        )
 
     class Meta:
         model = ContactModel
