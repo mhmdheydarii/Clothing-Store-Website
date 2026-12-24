@@ -17,7 +17,7 @@ def _live_posts():
 
 @register.simple_tag
 def render_blog_content(post):
-    """Render the block editor JSON (or legacy plain text) as safe HTML."""
+    
     return render_blocks(getattr(post, "description", ""))
 
 

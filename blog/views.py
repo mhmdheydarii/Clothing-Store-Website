@@ -9,7 +9,7 @@ from .models import BlogModel
 
 
 def published_posts():
-    """Posts that are published and whose scheduled time has arrived."""
+
     return (
         BlogModel.objects.filter(status=BlogModel.BlogStatusType.PUBLISHED)
         .filter(Q(published_at__isnull=True) | Q(published_at__lte=timezone.now()))

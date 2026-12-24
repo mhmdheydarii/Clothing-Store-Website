@@ -61,7 +61,7 @@ class BlogModel(models.Model):
 
     @property
     def is_live(self):
-        """Published and not waiting for a scheduled time."""
+        # Published and not waiting for a scheduled time
         if self.status != self.BlogStatusType.PUBLISHED:
             return False
         return self.published_at is None or self.published_at <= timezone.now()

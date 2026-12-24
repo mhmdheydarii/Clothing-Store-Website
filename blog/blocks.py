@@ -1,10 +1,3 @@
-"""Block editor storage helpers.
-
-The admin editor stores a JSON list of blocks in ``BlogModel.description``.
-This module cleans the blocks (allowlists, length limits, safe URLs) and renders
-them to HTML. All text is escaped and rich text passes an HTML allowlist, so a
-post can never inject scripts or event handlers into the public site.
-"""
 import json
 import re
 import uuid
@@ -14,9 +7,8 @@ from urllib.parse import parse_qs, urlparse
 
 from django.utils.safestring import mark_safe
 
-# ---------------------------------------------------------------------------
+
 # Small helpers
-# ---------------------------------------------------------------------------
 
 _BLOCK_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 _UNSAFE_URL_CHARS = re.compile(r"[\x00-\x1f\x7f\"'<>`\\]")
@@ -50,7 +42,7 @@ def _bool(value):
 
 
 def _safe_url(value, allow_mailto=False):
-    """Return a safe URL or an empty string. Blocks javascript:, data: and //."""
+    #Return a safe URL or an empty string. Blocks javascript:, data: and //
     url = _text(value, 2000)
     if not url or _UNSAFE_URL_CHARS.search(url):
         return ""
@@ -64,9 +56,9 @@ def _safe_url(value, allow_mailto=False):
     return ""
 
 
-# ---------------------------------------------------------------------------
+
 # Rich text sanitizer (allowlist)
-# ---------------------------------------------------------------------------
+
 
 _ALLOWED_TAGS = {
     "strong", "b", "em", "i", "u", "s", "strike", "del", "mark", "span", "a",
@@ -191,12 +183,12 @@ def _plain_len(html_text):
     return len(re.sub(r"<[^>]+>", "", html_text or "").strip())
 
 
-# ---------------------------------------------------------------------------
+
 # Video embeds
-# ---------------------------------------------------------------------------
+
 
 def video_embed(url):
-    """Return dict(kind, src, ...) for a supported video URL, else None."""
+    #Return dict(kind, src, ...) for a supported video URL, else None
     url = _safe_url(url)
     if not url:
         return None
@@ -259,9 +251,9 @@ def video_embed(url):
     return {"kind": "link", "src": url, "title": "ویدیو"}
 
 
-# ---------------------------------------------------------------------------
+
 # Normalization
-# ---------------------------------------------------------------------------
+
 
 def _normalize_rich_block(block, block_type):
     rich = sanitize_rich(block.get("html", ""))
@@ -450,7 +442,7 @@ def _load_json(raw):
 
 
 def normalize_blocks(raw):
-    """Return a clean list of blocks from JSON text or a Python list."""
+    #Return a clean list of blocks from JSON text or a Python list
     data, ok = _load_json(raw)
     if ok:
         return normalize_list(data)
@@ -458,7 +450,7 @@ def normalize_blocks(raw):
 
 
 def editor_blocks(raw):
-    """Blocks for the admin editor. Old plain-text posts become paragraphs."""
+    #Blocks for the admin editor. Old plain-text posts become paragraphs
     if isinstance(raw, str) and raw.strip():
         data, ok = _load_json(raw)
         if ok and isinstance(data, list):
@@ -480,9 +472,9 @@ def editor_blocks(raw):
     return normalize_blocks(raw)
 
 
-# ---------------------------------------------------------------------------
+
 # Rendering
-# ---------------------------------------------------------------------------
+
 
 def _align_class(align):
     return {"right": "bp-align-right", "center": "bp-align-center", "left": "bp-align-left"}.get(align, "bp-align-right")
@@ -623,7 +615,7 @@ def _render_block(block, depth=0):
 
 
 def render_blocks(raw):
-    """Render stored description (new JSON blocks or legacy plain text) to safe HTML."""
+    #Render stored description (new JSON blocks or legacy plain text) to safe HTML
     if isinstance(raw, str):
         text = raw.strip()
         if not text:
